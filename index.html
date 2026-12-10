@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Gemini Family Quota Hub | 家庭配額管理中心 (v1.2.0)</title>
+  <title>Gemini Family Quota Hub | 家庭配額管理中心 (v1.2.1)</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
   <style>
@@ -36,10 +36,10 @@
         <div>
           <div class="flex flex-wrap items-center gap-2.5">
             <h1 class="text-lg md:text-xl font-bold text-white tracking-tight">Gemini 家庭共用配額管理中心</h1>
-            <span class="px-2 py-0.5 text-xs font-mono font-semibold bg-blue-500/15 text-blue-400 border border-blue-500/30 rounded-full">v1.2.0 個人單機版</span>
+            <span class="px-2 py-0.5 text-xs font-mono font-semibold bg-blue-500/15 text-blue-400 border border-blue-500/30 rounded-full">v1.2.1 個人單機版</span>
             <span id="lastSavedBadge" class="text-[11px] text-slate-400 font-mono">已自動存檔</span>
           </div>
-          <p class="text-xs text-slate-400 mt-0.5">Google One AI Pro 家庭群組點數、對話次數與 2TB 空間本地追蹤（Index.html）</p>
+          <p class="text-xs text-slate-400 mt-0.5">Google One AI Pro 家庭群組點數、對話次數與 2TB 空間本地追蹤（index.html）</p>
         </div>
       </div>
 
@@ -179,7 +179,7 @@
 
     <!-- 頁尾版本資訊 -->
     <footer class="text-center text-xs text-slate-500 pb-2">
-      Gemini Family Quota Hub · 版本 <strong class="text-slate-400">v1.2.0</strong> · 檔名 <span class="font-mono">Index.html</span> · 本地瀏覽器儲存（LocalStorage）
+      Gemini Family Quota Hub · 版本 <strong class="text-slate-400">v1.2.1</strong> · 檔名 <span class="font-mono">index.html</span> · 本地瀏覽器儲存（LocalStorage）
     </footer>
   </div>
 
@@ -244,7 +244,7 @@
   </div>
 
   <script>
-    const APP_VERSION = 'v1.2.0';
+    const APP_VERSION = 'v1.2.1';
     const STORAGE_KEY = 'gemini_family_quota_hub_v1_2';
     const LEGACY_KEYS = ['gemini_family_quota_hub_v1_1', 'gemini_family_quota_hub_v1_0'];
     const TOTAL_POOL_POINTS = 1000;
@@ -316,8 +316,7 @@
         `總消耗：${totalPts} / ${TOTAL_POOL_POINTS} 點（共 ${totalCalls} 次操作）`,
         ...state.members.map(m => `• ${m.name}：${memberStats[m.id]?.points || 0} 點 / ${memberStats[m.id]?.calls || 0} 次`)
       ];
-      navigator.clipboard.writeText(lines.join('
-')).then(() => {
+      navigator.clipboard.writeText(lines.join('\n')).then(() => {
         showToast('已複製用量摘要至剪貼簿！');
       });
     }
@@ -634,8 +633,7 @@
         const m = state.members.find(x => x.id === l.memberId)?.name || '未知';
         rows.push([l.date, m, l.type, l.points, l.calls, l.note || '']);
       });
-      const csvContent = '﻿' + rows.map(r => r.map(v => `"${String(v).replace(/"/g, '""')}"`).join(',')).join('
-');
+      const csvContent = '\uFEFF' + rows.map(r => r.map(v => `"${String(v).replace(/"/g, '""')}"`).join(',')).join('\n');
       const a = document.createElement('a');
       a.href = URL.createObjectURL(new Blob([csvContent], { type: 'text/csv;charset=utf-8;' }));
       a.download = `Gemini_Family_Usage_${new Date().toISOString().slice(0,10)}.csv`;
