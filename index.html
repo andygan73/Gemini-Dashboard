@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>Gemini API & AI Studio Telemetry | 即時用量監控中心 (v2.1.0)</title>
+  <title>Gemini API & AI Studio Telemetry | 即時用量監控中心 (v2.3.0)</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
   <style>
@@ -41,7 +41,6 @@
   <!-- 頂部固定導覽列 -->
   <nav class="sticky top-0 z-30 bg-[#060913]/85 backdrop-blur-xl border-b border-slate-800/80">
     <div class="max-w-7xl mx-auto px-4 md:px-6 h-16 flex items-center justify-between gap-3">
-      <!-- 品牌與版本識別 -->
       <div class="flex items-center gap-3 min-w-0">
         <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-cyan-500 to-blue-600 flex items-center justify-center shrink-0 shadow-lg shadow-cyan-500/25">
           <svg class="w-5 h-5 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -51,13 +50,13 @@
         <div class="truncate">
           <div class="flex items-center gap-2">
             <h1 class="text-base md:text-lg font-bold text-white truncate">Gemini API 用量監控中心</h1>
-            <span class="px-2 py-0.5 text-[11px] font-mono font-semibold bg-cyan-500/15 text-cyan-400 border border-cyan-500/30 rounded-full shrink-0">v2.1.0</span>
+            <span class="px-2 py-0.5 text-[11px] font-mono font-semibold bg-cyan-500/15 text-cyan-400 border border-cyan-500/30 rounded-full shrink-0">v2.3.0</span>
           </div>
           <p class="text-[11px] text-slate-400 truncate hidden sm:block">AI Studio & API Telemetry · <span class="font-mono text-slate-300">index.html</span></p>
         </div>
       </div>
 
-      <!-- 桌機版動作按鈕列 -->
+      <!-- 桌機版動作按鈕列（已移除匯出 CSV） -->
       <div class="hidden md:flex items-center gap-2">
         <button onclick="openTestModal()" class="px-4 py-2 rounded-xl bg-gradient-to-r from-cyan-600 to-blue-600 hover:from-cyan-500 hover:to-blue-500 text-white text-xs font-semibold transition flex items-center gap-1.5 shadow-lg shadow-cyan-600/20">
           <span>⚡ 真實 API 測試計量</span>
@@ -73,9 +72,6 @@
           匯入還原
           <input type="file" accept=".json" onchange="importJSON(event)" class="hidden" />
         </label>
-        <button onclick="exportCSV()" class="px-3 py-2 rounded-xl bg-slate-900 hover:bg-slate-800 border border-slate-800 text-slate-300 text-xs font-medium transition">
-          CSV
-        </button>
       </div>
 
       <!-- 手機版右上快速操作 -->
@@ -91,7 +87,7 @@
   </nav>
 
   <main class="max-w-7xl mx-auto px-4 md:px-6 pt-5 space-y-5">
-    <!-- 官方後台快速檢核列 (橫向滑動支援手機) -->
+    <!-- 官方後台快速檢核列 -->
     <section class="glass-panel rounded-2xl p-3.5 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
       <div class="flex items-center gap-2 text-xs text-slate-300 shrink-0">
         <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
@@ -110,7 +106,7 @@
       </div>
     </section>
 
-    <!-- 4 張核心 KPI 指標卡（手機 2 欄 / 桌機 4 欄，資訊更緊湊） -->
+    <!-- 4 張核心 KPI 指標卡 -->
     <section class="grid grid-cols-2 lg:grid-cols-4 gap-3.5 md:gap-4">
       <div class="glass-panel kpi-card rounded-2xl p-4">
         <div class="flex items-center justify-between">
@@ -149,7 +145,7 @@
       </div>
     </section>
 
-    <!-- 雙欄視覺化分析區（比例 8:4，視覺重心清晰） -->
+    <!-- 雙欄視覺化分析區 -->
     <section class="grid grid-cols-1 lg:grid-cols-12 gap-5">
       <div class="glass-panel rounded-2xl p-5 lg:col-span-8 flex flex-col justify-between space-y-4">
         <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
@@ -157,7 +153,6 @@
             <h2 class="text-base font-bold text-white">Token 消耗歷史趨勢</h2>
             <p class="text-xs text-slate-400">按時間區間檢視各模型總權杖變化</p>
           </div>
-          <!-- 分段式時間切換器 -->
           <div class="grid grid-cols-4 sm:inline-flex rounded-xl bg-slate-950/90 p-1 border border-slate-800">
             <button data-tf="day" onclick="setTimeframe('day')" class="tf-btn px-3 py-1.5 rounded-lg text-xs font-semibold bg-cyan-600 text-white transition">日 Day</button>
             <button data-tf="week" onclick="setTimeframe('week')" class="tf-btn px-3 py-1.5 rounded-lg text-xs font-medium text-slate-400 hover:text-white transition">週 Week</button>
@@ -173,7 +168,7 @@
       <div class="glass-panel rounded-2xl p-5 lg:col-span-4 flex flex-col justify-between space-y-4">
         <div>
           <h2 class="text-base font-bold text-white">模型用量佔比</h2>
-          <p class="text-xs text-slate-400">Pro / Flash / Flash-Lite 分佈</p>
+          <p class="text-xs text-slate-400">3.5 Flash-Lite / 3.5 Flash / 3.5 Pro</p>
         </div>
         <div class="h-56 md:h-64 flex items-center justify-center relative">
           <canvas id="modelChart"></canvas>
@@ -182,7 +177,7 @@
       </div>
     </section>
 
-    <!-- 遙測明細區（桌機表格 + 手機自適應卡片，告別左右難滑） -->
+    <!-- 遙測明細區 -->
     <section class="glass-panel rounded-2xl p-5 space-y-4">
       <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
         <div>
@@ -192,9 +187,9 @@
         <div class="flex flex-wrap items-center gap-2">
           <select id="modelFilter" onchange="renderAll()" class="bg-slate-900 border border-slate-700 text-slate-200 text-xs rounded-xl px-3 py-1.5">
             <option value="ALL">全部模型</option>
-            <option value="gemini-2.5-pro">gemini-2.5-pro</option>
-            <option value="gemini-2.5-flash">gemini-2.5-flash</option>
-            <option value="gemini-2.5-flash-lite">gemini-2.5-flash-lite</option>
+            <option value="gemini-3.5-flash-lite">gemini-3.5-flash-lite</option>
+            <option value="gemini-3.5-flash">gemini-3.5-flash</option>
+            <option value="gemini-3.5-pro">gemini-3.5-pro</option>
           </select>
           <button onclick="addSimulatedCall()" class="px-3 py-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-700 text-cyan-400 text-xs font-medium transition">
             + 模擬一筆
@@ -232,17 +227,14 @@
     </section>
 
     <footer class="text-center text-xs text-slate-500 pb-4">
-      Gemini API & AI Studio Telemetry · 版本 <strong class="text-slate-400">v2.1.0</strong> · 檔名 <span class="font-mono text-slate-400">index.html</span>
+      Gemini API & AI Studio Telemetry · 版本 <strong class="text-slate-400">v2.3.0</strong> · 檔名 <span class="font-mono text-slate-400">index.html</span>
     </footer>
   </div>
 
-  <!-- 手機版底部浮動快捷操作列 -->
-  <div class="md:hidden fixed bottom-0 inset-x-0 z-30 bg-[#0b101d]/95 backdrop-blur-xl border-t border-slate-800 px-4 py-2.5 flex items-center gap-2">
-    <button onclick="openTestModal()" class="flex-1 py-2.5 rounded-xl bg-gradient-to-r from-cyan-600 to-blue-600 text-white text-xs font-semibold shadow-lg shadow-cyan-600/25">
+  <!-- 手機版底部浮動主操作列（聚焦真實 API 測試計量） -->
+  <div class="md:hidden fixed bottom-0 inset-x-0 z-30 bg-[#0b101d]/95 backdrop-blur-xl border-t border-slate-800 px-4 py-2.5">
+    <button onclick="openTestModal()" class="w-full py-2.5 rounded-xl bg-gradient-to-r from-cyan-600 to-blue-600 text-white text-xs font-semibold shadow-lg shadow-cyan-600/25">
       ⚡ 真實 API 測試計量
-    </button>
-    <button onclick="exportCSV()" class="px-3.5 py-2.5 rounded-xl bg-slate-800 border border-slate-700 text-slate-200 text-xs font-medium">
-      匯出 CSV
     </button>
   </div>
 
@@ -253,7 +245,7 @@
         <h3 class="text-base md:text-lg font-bold text-white">⚡ 真實 Gemini API 呼叫與計量</h3>
         <button onclick="closeTestModal()" class="w-7 h-7 rounded-lg bg-slate-800 text-slate-400 hover:text-white text-xs">✕</button>
       </div>
-      <p class="text-xs text-slate-400 leading-relaxed">輸入 AI Studio API Key（僅存於本機瀏覽器），發送測試請求並直接抓取官方回傳的 <code class="text-cyan-400">usageMetadata</code>。</p>
+      <p class="text-xs text-slate-400 leading-relaxed">預設選用官方推薦的最新 <code class="text-emerald-400">gemini-3.5-flash-lite</code>，亦支援手動輸入其他模型代號。</p>
       <div class="space-y-3 text-sm">
         <div>
           <label class="block text-slate-400 text-xs mb-1">AI Studio API Key (AIzaSy...)</label>
@@ -261,17 +253,22 @@
         </div>
         <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
           <div>
-            <label class="block text-slate-400 text-xs mb-1">選擇模型</label>
-            <select id="apiModelSelect" class="w-full bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-white text-xs">
-              <option value="gemini-2.5-flash">gemini-2.5-flash</option>
-              <option value="gemini-2.5-pro">gemini-2.5-pro</option>
-              <option value="gemini-2.5-flash-lite">gemini-2.5-flash-lite</option>
+            <label class="block text-slate-400 text-xs mb-1">選擇模型（建議選第一個）</label>
+            <select id="apiModelSelect" onchange="toggleCustomModel()" class="w-full bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-white text-xs">
+              <option value="gemini-3.5-flash-lite" selected>gemini-3.5-flash-lite (推薦)</option>
+              <option value="gemini-3.5-flash">gemini-3.5-flash</option>
+              <option value="gemini-3.5-pro">gemini-3.5-pro</option>
+              <option value="CUSTOM">自訂模型名稱...</option>
             </select>
           </div>
           <div>
             <label class="block text-slate-400 text-xs mb-1">來源標籤</label>
             <input type="text" id="apiSourceInput" value="AI Studio 測試" class="w-full bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-white text-xs" />
           </div>
+        </div>
+        <div id="customModelBox" class="hidden">
+          <label class="block text-slate-400 text-xs mb-1">輸入自訂模型 ID</label>
+          <input type="text" id="customModelInput" placeholder="例如：gemini-3.5-flash-lite" class="w-full bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-white font-mono text-xs" />
         </div>
         <div>
           <label class="block text-slate-400 text-xs mb-1">測試 Prompt</label>
@@ -297,10 +294,10 @@
         開啟本網頁時在網址後方帶入查詢參數（Query String），載入當下會自動將該筆真實 Token 用量寫入統計並清除參數：
       </p>
       <div class="p-3 rounded-xl bg-slate-950 border border-slate-800 font-mono text-xs text-cyan-300 break-all">
-        https://andygan73.github.io/Gemini-Dashboard/index.html?add=1&model=gemini-2.5-flash&in=1250&out=480&src=n8n-bot
+        https://andygan73.github.io/Gemini-Dashboard/index.html?add=1&model=gemini-3.5-flash-lite&in=1250&out=480&src=n8n-bot
       </div>
       <ul class="text-xs text-slate-400 space-y-1 list-disc pl-4">
-        <li><code class="text-slate-200">model</code>：模型名稱（<code class="text-slate-200">gemini-2.5-flash</code> / <code class="text-slate-200">gemini-2.5-pro</code>）</li>
+        <li><code class="text-slate-200">model</code>：模型名稱（如 <code class="text-slate-200">gemini-3.5-flash-lite</code>）</li>
         <li><code class="text-slate-200">in</code>：真實的 <code class="text-slate-200">promptTokenCount</code></li>
         <li><code class="text-slate-200">out</code>：真實的 <code class="text-slate-200">candidatesTokenCount</code></li>
         <li><code class="text-slate-200">src</code>：來源工作流名稱（選填）</li>
@@ -312,21 +309,21 @@
   </div>
 
   <script>
-    const APP_VERSION = 'v2.1.0';
-    const STORAGE_KEY = 'gemini_api_telemetry_v2_1';
-    const LEGACY_KEYS = ['gemini_api_telemetry_v2_0'];
+    const APP_VERSION = 'v2.3.0';
+    const STORAGE_KEY = 'gemini_api_telemetry_v2_3';
+    const LEGACY_KEYS = ['gemini_api_telemetry_v2_2', 'gemini_api_telemetry_v2_1', 'gemini_api_telemetry_v2_0'];
     const API_KEY_STORAGE = 'gemini_aistudio_saved_key';
     const USD_TO_TWD = 32.5;
 
     const MODEL_PRICING = {
-      'gemini-2.5-pro': { label: '2.5 Pro', in: 1.25, out: 10.00, color: '#3b82f6' },
-      'gemini-2.5-flash': { label: '2.5 Flash', in: 0.15, out: 0.60, color: '#06b6d4' },
-      'gemini-2.5-flash-lite': { label: 'Flash-Lite', in: 0.075, out: 0.30, color: '#10b981' }
+      'gemini-3.5-flash-lite': { label: '3.5 Flash-Lite', in: 0.075, out: 0.30, color: '#10b981' },
+      'gemini-3.5-flash': { label: '3.5 Flash', in: 0.15, out: 0.60, color: '#06b6d4' },
+      'gemini-3.5-pro': { label: '3.5 Pro', in: 1.25, out: 10.00, color: '#3b82f6' }
     };
 
     const defaultLogs = [
-      { id: 't1', time: new Date().toISOString().slice(0, 16).replace('T', ' '), date: new Date().toISOString().slice(0, 10), source: 'n8n 自動化', model: 'gemini-2.5-flash', inTokens: 4200, outTokens: 1150 },
-      { id: 't2', time: new Date().toISOString().slice(0, 16).replace('T', ' '), date: new Date().toISOString().slice(0, 10), source: 'AI Studio', model: 'gemini-2.5-pro', inTokens: 8500, outTokens: 2400 }
+      { id: 't1', time: new Date().toISOString().slice(0, 16).replace('T', ' '), date: new Date().toISOString().slice(0, 10), source: 'n8n 自動化', model: 'gemini-3.5-flash-lite', inTokens: 4200, outTokens: 1150 },
+      { id: 't2', time: new Date().toISOString().slice(0, 16).replace('T', ' '), date: new Date().toISOString().slice(0, 10), source: 'AI Studio', model: 'gemini-3.5-flash', inTokens: 8500, outTokens: 2400 }
     ];
 
     function loadLogs() {
@@ -352,14 +349,20 @@
     }
 
     function calcCost(model, inTok, outTok) {
-      const p = MODEL_PRICING[model] || MODEL_PRICING['gemini-2.5-flash'];
+      const p = MODEL_PRICING[model] || MODEL_PRICING['gemini-3.5-flash-lite'];
       return (inTok / 1000000) * p.in + (outTok / 1000000) * p.out;
+    }
+
+    function toggleCustomModel() {
+      const val = document.getElementById('apiModelSelect').value;
+      const box = document.getElementById('customModelBox');
+      val === 'CUSTOM' ? box.classList.remove('hidden') : box.classList.add('hidden');
     }
 
     function checkUrlIngest() {
       const params = new URLSearchParams(window.location.search);
       if (params.get('add') === '1') {
-        const model = params.get('model') || 'gemini-2.5-flash';
+        const model = params.get('model') || 'gemini-3.5-flash-lite';
         const inTokens = Number(params.get('in')) || 0;
         const outTokens = Number(params.get('out')) || 0;
         const source = params.get('src') || '外部自動接入';
@@ -405,7 +408,6 @@
       document.getElementById('kpiCost').textContent = '$' + totalUsd.toFixed(4);
       document.getElementById('kpiCostTwd').textContent = `≈ NT$ ${(totalUsd * USD_TO_TWD).toFixed(2)}`;
 
-      // 桌機表格
       const tbody = document.getElementById('logsTableBody');
       tbody.innerHTML = visibleLogs.map(l => {
         const cost = calcCost(l.model, Number(l.inTokens), Number(l.outTokens));
@@ -428,7 +430,6 @@
           </tr>`;
       }).join('');
 
-      // 手機卡片列表
       const mobileCards = document.getElementById('mobileLogCards');
       mobileCards.innerHTML = visibleLogs.map(l => {
         const cost = calcCost(l.model, Number(l.inTokens), Number(l.outTokens));
@@ -455,7 +456,6 @@
           </div>`;
       }).join('');
 
-      // 模型摘要小卡
       const grandTotalTokens = logs.reduce((s, x) => s + Number(x.inTokens) + Number(x.outTokens), 0);
       const chipsEl = document.getElementById('modelSummaryChips');
       chipsEl.innerHTML = Object.keys(MODEL_PRICING).map(m => {
@@ -561,7 +561,10 @@
 
     async function runRealApiTest() {
       const apiKey = document.getElementById('apiKeyInput').value.trim();
-      const model = document.getElementById('apiModelSelect').value;
+      const selectVal = document.getElementById('apiModelSelect').value;
+      const model = selectVal === 'CUSTOM'
+        ? (document.getElementById('customModelInput').value.trim() || 'gemini-3.5-flash-lite')
+        : selectVal;
       const source = document.getElementById('apiSourceInput').value.trim() || 'AI Studio 測試';
       const prompt = document.getElementById('apiPromptInput').value.trim();
       const resultBox = document.getElementById('apiResultBox');
@@ -573,7 +576,7 @@
       btn.disabled = true;
       btn.textContent = '請求發送中...';
       resultBox.classList.remove('hidden');
-      resultBox.textContent = '正在連線至 generativelanguage.googleapis.com ...';
+      resultBox.textContent = `正在呼叫 ${model} ...`;
 
       try {
         const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${encodeURIComponent(apiKey)}`, {
@@ -671,18 +674,6 @@
         }
       };
       reader.readAsText(file);
-    }
-
-    function exportCSV() {
-      const rows = [['時間', '來源專案', '模型', 'Input Tokens', 'Output Tokens', '預估費用(USD)']];
-      logs.forEach(l => {
-        rows.push([l.time, l.source, l.model, l.inTokens, l.outTokens, calcCost(l.model, l.inTokens, l.outTokens).toFixed(6)]);
-      });
-      const csvContent = '\uFEFF' + rows.map(r => r.map(v => `"${String(v).replace(/"/g, '""')}"`).join(',')).join('\n');
-      const a = document.createElement('a');
-      a.href = URL.createObjectURL(new Blob([csvContent], { type: 'text/csv;charset=utf-8;' }));
-      a.download = `gemini_api_usage_${new Date().toISOString().slice(0, 10)}.csv`;
-      a.click();
     }
 
     checkUrlIngest();
