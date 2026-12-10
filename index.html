@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>Gemini API & AI Studio Telemetry | 即時用量監控中心 (v2.8.0)</title>
+  <title>Gemini API & AI Studio Telemetry | 即時用量監控中心 (v2.11.0)</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
   <style>
@@ -30,15 +30,13 @@
       transform: translateY(-2px);
       border-color: rgba(56, 189, 248, 0.35);
     }
-    .no-scrollbar::-webkit-scrollbar { display: none; }
-    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
     ::-webkit-scrollbar { width: 5px; height: 5px; }
     ::-webkit-scrollbar-track { background: #060913; }
     ::-webkit-scrollbar-thumb { background: #334155; border-radius: 3px; }
   </style>
 </head>
 <body class="min-h-screen pb-12">
-  <!-- 頂部固定導覽列（連線成功後自動隱藏「測試計量」按鈕，僅保留「✓ API 連線成功」） -->
+  <!-- 頂部固定導覽列 -->
   <nav class="sticky top-0 z-30 bg-[#060913]/90 backdrop-blur-xl border-b border-slate-800/80">
     <div class="max-w-7xl mx-auto px-4 md:px-6 h-16 flex items-center justify-between gap-2.5">
       <div class="flex items-center gap-2.5 min-w-0">
@@ -50,38 +48,40 @@
         <div class="truncate">
           <div class="flex items-center gap-2">
             <h1 class="text-sm sm:text-base md:text-lg font-bold text-white truncate">Gemini API 用量監控中心</h1>
-            <span class="px-2 py-0.5 text-[11px] font-mono font-semibold bg-cyan-500/15 text-cyan-400 border border-cyan-500/30 rounded-full shrink-0">v2.8.0</span>
+            <span class="px-2 py-0.5 text-[11px] font-mono font-semibold bg-cyan-500/15 text-cyan-400 border border-cyan-500/30 rounded-full shrink-0">v2.11.0</span>
           </div>
           <p class="text-[11px] text-slate-400 truncate hidden sm:block">AI Studio 即時連線計量 · <span class="font-mono text-slate-300">index.html</span></p>
         </div>
       </div>
 
-      <!-- 右上角：API 連線狀態與測試入口 -->
+      <!-- 右上角：API 連線狀態按鈕 -->
       <div class="flex items-center gap-2 shrink-0">
         <button id="headerConnBtn" onclick="openTestModal()" class="px-3 py-2 rounded-xl bg-slate-900 hover:bg-slate-800 border border-slate-700 text-xs font-medium transition flex items-center gap-2">
           <span id="connDot" class="w-2 h-2 rounded-full bg-amber-400"></span>
           <span id="connStatusLabel" class="text-slate-200">設定 API Key</span>
-        </button>
-        <button id="headerTestBtn" onclick="openTestModal()" class="px-3.5 py-2 rounded-xl bg-gradient-to-r from-cyan-600 to-blue-600 hover:from-cyan-500 hover:to-blue-500 text-white text-xs font-semibold transition shadow-lg shadow-cyan-600/20">
-          ⚡ 測試計量
         </button>
       </div>
     </div>
   </nav>
 
   <main class="max-w-7xl mx-auto px-4 md:px-6 pt-5 space-y-5">
-    <!-- 官方後台快速檢核列 -->
+    <!-- 統計與 Refresh 機制說明列 -->
     <section class="glass-panel rounded-2xl p-3.5 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-      <div class="flex items-center gap-2 text-xs text-slate-300 shrink-0">
-        <span id="syncDot" class="w-2 h-2 rounded-full bg-slate-500"></span>
-        <span id="syncStatusText" class="font-medium">尚未連線：請點右上角「設定 API Key」輸入金鑰</span>
+      <div class="space-y-1 text-xs">
+        <div class="flex items-center gap-2 text-slate-200 font-medium">
+          <span id="livePulseDot" class="w-2 h-2 rounded-full bg-amber-400 shrink-0"></span>
+          <span id="telemetryRuleText">每次開啟自動連線並存至本機 · 每次發送請求立即統計 · 每 60 秒自動 Refresh</span>
+        </div>
+        <div id="refreshCountdownText" class="text-[11px] font-mono text-slate-400 pl-4">
+          下次自動 Refresh：60s · 本機存檔：已就緒
+        </div>
       </div>
-      <div class="flex items-center gap-2 overflow-x-auto no-scrollbar pb-0.5 sm:pb-0">
-        <a href="https://aistudio.google.com/app/apikey" target="_blank" rel="noopener noreferrer" class="shrink-0 px-3 py-1.5 rounded-lg bg-slate-900/90 hover:bg-slate-800 border border-slate-700/80 text-xs text-cyan-400 font-medium transition">
-          ↗ AI Studio API Keys 管理
-        </a>
-        <a href="https://console.cloud.google.com/billing" target="_blank" rel="noopener noreferrer" class="shrink-0 px-3 py-1.5 rounded-lg bg-slate-900/90 hover:bg-slate-800 border border-slate-700/80 text-xs text-purple-400 font-medium transition">
-          ↗ Google Cloud 帳單明細
+      <div class="flex items-center gap-2 shrink-0">
+        <button type="button" onclick="manualRefreshNow()" class="px-3 py-1.5 rounded-lg bg-slate-900 hover:bg-slate-800 border border-slate-700 text-xs text-cyan-400 font-medium transition">
+          ↻ 立即 Refresh
+        </button>
+        <a id="aiStudioGuideBtn" href="https://aistudio.google.com/app/apikey" target="_blank" rel="noopener noreferrer" class="px-3 py-1.5 rounded-lg bg-amber-500/20 hover:bg-amber-500/30 border border-amber-400/40 text-xs text-amber-300 font-semibold transition">
+          ↗ 前往 AI Studio 取得金鑰
         </a>
       </div>
     </section>
@@ -94,7 +94,7 @@
           <span class="w-7 h-7 rounded-lg bg-cyan-500/10 text-cyan-400 flex items-center justify-center text-xs font-mono">REQ</span>
         </div>
         <p id="kpiRequests" class="text-2xl md:text-3xl font-bold text-white font-mono mt-2">0</p>
-        <p class="text-[11px] text-cyan-400/90 mt-1 truncate">真實 API 呼叫累計</p>
+        <p class="text-[11px] text-cyan-400/90 mt-1 truncate">每送出 1 次請求 +1</p>
       </div>
 
       <div class="glass-panel kpi-card rounded-2xl p-4">
@@ -103,7 +103,7 @@
           <span class="w-7 h-7 rounded-lg bg-blue-500/10 text-blue-400 flex items-center justify-center text-xs font-mono">IN</span>
         </div>
         <p id="kpiInputTokens" class="text-2xl md:text-3xl font-bold text-white font-mono mt-2">0</p>
-        <p class="text-[11px] text-blue-400/90 mt-1 truncate">Prompt 輸入總量</p>
+        <p class="text-[11px] text-blue-400/90 mt-1 truncate">官方 promptTokenCount</p>
       </div>
 
       <div class="glass-panel kpi-card rounded-2xl p-4">
@@ -112,7 +112,7 @@
           <span class="w-7 h-7 rounded-lg bg-emerald-500/10 text-emerald-400 flex items-center justify-center text-xs font-mono">OUT</span>
         </div>
         <p id="kpiOutputTokens" class="text-2xl md:text-3xl font-bold text-white font-mono mt-2">0</p>
-        <p class="text-[11px] text-emerald-400/90 mt-1 truncate">Response 生成總量</p>
+        <p class="text-[11px] text-emerald-400/90 mt-1 truncate">官方 candidatesTokenCount</p>
       </div>
 
       <div class="glass-panel kpi-card rounded-2xl p-4">
@@ -162,7 +162,7 @@
       <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
         <div>
           <h2 class="text-base font-bold text-white">API 呼叫真實明細</h2>
-          <p class="text-xs text-slate-400">僅顯示透過本機真實呼叫 Gemini API 回傳的 usageMetadata 紀錄</p>
+          <p class="text-xs text-slate-400">每次在彈窗送出請求後，立即自動存至本機並更新圖表</p>
         </div>
         <div class="flex flex-wrap items-center gap-2">
           <select id="modelFilter" onchange="renderAll()" class="bg-slate-900 border border-slate-700 text-slate-200 text-xs rounded-xl px-3 py-1.5">
@@ -175,8 +175,8 @@
       </div>
 
       <div id="emptyStateBox" class="hidden py-10 text-center space-y-2 border border-dashed border-slate-800 rounded-xl bg-slate-950/40">
-        <p class="text-sm text-slate-300 font-medium">尚無真實 API 呼叫紀錄</p>
-        <p class="text-xs text-slate-500">點擊右上角「✓ API 連線成功」或「⚡ 測試計量」發送請求，即可自動記錄真實 Token 用量。</p>
+        <p class="text-sm text-slate-300 font-medium">目前尚無任何呼叫紀錄（0 筆）</p>
+        <p class="text-xs text-slate-500">點右上角「✓ API 連線成功」或「設定 API Key」，在彈窗內按「發送真實請求並記錄」即可自動存至本機。</p>
       </div>
 
       <div id="desktopTableWrap" class="hidden md:block overflow-x-auto">
@@ -200,7 +200,7 @@
     </section>
 
     <footer class="text-center text-xs text-slate-500 pb-4">
-      Gemini API & AI Studio Telemetry · 版本 <strong class="text-slate-400">v2.8.0</strong> · 檔名 <span class="font-mono text-slate-400">index.html</span>
+      Gemini API & AI Studio Telemetry · 版本 <strong class="text-slate-400">v2.11.0</strong> · 檔名 <span class="font-mono text-slate-400">index.html</span>
     </footer>
   </main>
 
@@ -217,20 +217,25 @@
 
       <div class="space-y-3 text-sm">
         <div>
-          <label class="block text-slate-400 text-xs mb-1">1. 輸入 AI Studio API Key（貼上後自動驗證連線）</label>
+          <div class="flex items-center justify-between mb-1">
+            <label class="text-slate-400 text-xs">1. 輸入 AI Studio API Key（貼上後自動驗證並存至本機）</label>
+            <a href="https://aistudio.google.com/app/apikey" target="_blank" rel="noopener noreferrer" class="text-xs text-cyan-400 hover:text-cyan-300">
+              ↗ 前往 AI Studio
+            </a>
+          </div>
           <div class="flex gap-2">
             <input type="password" id="apiKeyInput" oninput="scheduleVerifyKey()" placeholder="貼上 AIzaSy... 金鑰" class="flex-1 bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-white font-mono text-xs" />
             <button type="button" onclick="verifyAndSyncKey(true)" class="px-3 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-700 text-cyan-400 text-xs font-medium shrink-0">
               驗證連線
             </button>
           </div>
-          <div id="modelFetchHint" class="text-[11px] text-slate-400 mt-1.5">輸入金鑰後會自動向 Google 驗證並更新右上角「✓ API 連線成功」狀態。</div>
+          <div id="modelFetchHint" class="text-[11px] text-slate-400 mt-1.5">輸入金鑰後會自動向 Google 驗證、更新右上角「✓ API 連線成功」並存至本機。</div>
         </div>
 
         <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-1">
           <div>
             <label class="block text-slate-400 text-xs mb-1">2. 可用模型（已優先排序常用文字模型）</label>
-            <select id="apiModelSelect" class="w-full bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-white text-xs font-mono">
+            <select id="apiModelSelect" onchange="saveLocalSessionState()" class="w-full bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-white text-xs font-mono">
               <option value="gemini-3.5-flash-lite">gemini-3.5-flash-lite</option>
               <option value="gemini-3.5-flash">gemini-3.5-flash</option>
               <option value="gemini-3.5-pro">gemini-3.5-pro</option>
@@ -238,13 +243,13 @@
           </div>
           <div>
             <label class="block text-slate-400 text-xs mb-1">來源標籤</label>
-            <input type="text" id="apiSourceInput" value="AI Studio 測試" class="w-full bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-white text-xs" />
+            <input type="text" id="apiSourceInput" oninput="saveLocalSessionState()" value="AI Studio 測試" class="w-full bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-white text-xs" />
           </div>
         </div>
 
         <div>
-          <label class="block text-slate-400 text-xs mb-1">3. 測試 Prompt（選填，直接按下方按鈕即可記錄）</label>
-          <textarea id="apiPromptInput" rows="2" class="w-full bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-white text-xs">請用一句話說明什麼是 Token 計費。</textarea>
+          <label class="block text-slate-400 text-xs mb-1">3. 測試 Prompt（直接按下方按鈕即可立即統計並存檔）</label>
+          <textarea id="apiPromptInput" oninput="saveLocalSessionState()" rows="2" class="w-full bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-white text-xs">請用一句話說明什麼是 Token 計費。</textarea>
         </div>
 
         <div id="apiResultBox" class="hidden p-3 rounded-xl bg-slate-950 border border-slate-800 text-xs text-slate-300 space-y-1"></div>
@@ -258,11 +263,13 @@
   </div>
 
   <script>
-    const APP_VERSION = 'v2.8.0';
-    const STORAGE_KEY = 'gemini_api_telemetry_v2_8';
-    const LEGACY_KEYS = ['gemini_api_telemetry_v2_7', 'gemini_api_telemetry_v2_6'];
+    const APP_VERSION = 'v2.11.0';
+    const STORAGE_KEY = 'gemini_api_telemetry_v2_11';
+    const LEGACY_KEYS = ['gemini_api_telemetry_v2_10', 'gemini_api_telemetry_v2_9', 'gemini_api_telemetry_v2_8', 'gemini_api_telemetry_v2_7', 'gemini_api_telemetry_v2_6'];
     const API_KEY_STORAGE = 'gemini_aistudio_saved_key';
     const MODELS_CACHE_STORAGE = 'gemini_aistudio_models_cache';
+    const SESSION_STATE_STORAGE = 'gemini_aistudio_session_v2_11';
+    const REFRESH_INTERVAL_SEC = 60;
     const USD_TO_TWD = 32.5;
     const COLOR_PALETTE = ['#10b981', '#06b6d4', '#3b82f6', '#8b5cf6', '#f59e0b', '#ec4899'];
 
@@ -300,13 +307,50 @@
       'gemini-3.5-flash',
       'gemini-3.5-pro'
     ];
-    let currentTimeframe = 'day';
+    let savedSession = JSON.parse(localStorage.getItem(SESSION_STATE_STORAGE) || '{}');
+    let currentTimeframe = savedSession.timeframe || 'day';
     let tokenChartInstance = null;
     let modelChartInstance = null;
     let verifyTimer = null;
+    let countdownSec = REFRESH_INTERVAL_SEC;
+    let lastSyncTimeStr = savedSession.lastSyncTimeStr || '尚未同步';
+    let isConnected = false;
+
+    function saveLocalSessionState() {
+      const modelEl = document.getElementById('apiModelSelect');
+      const sourceEl = document.getElementById('apiSourceInput');
+      const promptEl = document.getElementById('apiPromptInput');
+      savedSession = {
+        version: APP_VERSION,
+        timeframe: currentTimeframe,
+        selectedModel: modelEl ? modelEl.value : savedSession.selectedModel,
+        sourceLabel: sourceEl ? sourceEl.value : (savedSession.sourceLabel || 'AI Studio 測試'),
+        promptText: promptEl ? promptEl.value : (savedSession.promptText || '請用一句話說明什麼是 Token 計費。'),
+        lastSyncTimeStr,
+        isConnected
+      };
+      localStorage.setItem(SESSION_STATE_STORAGE, JSON.stringify(savedSession));
+    }
 
     function persist() {
       localStorage.setItem(STORAGE_KEY, JSON.stringify(logs));
+      saveLocalSessionState();
+    }
+
+    function restoreSessionInputs() {
+      if (savedSession.sourceLabel) {
+        const sEl = document.getElementById('apiSourceInput');
+        if (sEl) sEl.value = savedSession.sourceLabel;
+      }
+      if (savedSession.promptText) {
+        const pEl = document.getElementById('apiPromptInput');
+        if (pEl) pEl.value = savedSession.promptText;
+      }
+      populateModelDropdown(availableModels);
+      if (savedSession.selectedModel && availableModels.includes(savedSession.selectedModel)) {
+        const mEl = document.getElementById('apiModelSelect');
+        if (mEl) mEl.value = savedSession.selectedModel;
+      }
     }
 
     function calcCost(model, inTok, outTok) {
@@ -314,44 +358,53 @@
       return (inTok / 1000000) * r.in + (outTok / 1000000) * r.out;
     }
 
-    function updateConnectionUI(state, detailMsg) {
+    function updateCountdownLabel() {
+      const el = document.getElementById('refreshCountdownText');
+      if (el) {
+        el.textContent = `下次自動 Refresh：${countdownSec}s · 最近同步：${lastSyncTimeStr} · 已存本機`;
+      }
+    }
+
+    function updateConnectionUI(state) {
       const btn = document.getElementById('headerConnBtn');
-      const testBtn = document.getElementById('headerTestBtn');
       const dot = document.getElementById('connDot');
       const label = document.getElementById('connStatusLabel');
       const badge = document.getElementById('modalConnBadge');
-      const syncDot = document.getElementById('syncDot');
-      const syncText = document.getElementById('syncStatusText');
+      const guideBtn = document.getElementById('aiStudioGuideBtn');
+      const pulseDot = document.getElementById('livePulseDot');
 
       if (state === 'connected') {
+        isConnected = true;
         btn.className = 'px-3 py-2 rounded-xl bg-emerald-950/70 hover:bg-emerald-900/70 border border-emerald-500/40 text-xs font-semibold transition flex items-center gap-2';
         dot.className = 'w-2 h-2 rounded-full bg-emerald-400 animate-pulse';
         label.className = 'text-emerald-300';
         label.textContent = '✓ API 連線成功';
-        // 連線成功後隱藏「測試計量」按鈕，避免重複干擾
-        if (testBtn) testBtn.classList.add('hidden');
+        if (guideBtn) guideBtn.classList.add('hidden');
+        if (pulseDot) pulseDot.className = 'w-2 h-2 rounded-full bg-emerald-400 animate-pulse shrink-0';
         badge.className = 'px-2 py-0.5 text-[11px] rounded-full bg-emerald-500/20 text-emerald-300 border border-emerald-500/40';
         badge.textContent = '✓ 連線成功';
-        syncDot.className = 'w-2 h-2 rounded-full bg-emerald-400 animate-pulse';
-        syncText.className = 'font-medium text-emerald-300';
-        syncText.textContent = detailMsg || `已連線至 AI Studio（預設模型：${availableModels[0]}）`;
+        saveLocalSessionState();
       } else if (state === 'checking') {
         dot.className = 'w-2 h-2 rounded-full bg-cyan-400 animate-ping';
         label.className = 'text-cyan-300';
-        label.textContent = '驗證連線中...';
+        label.textContent = '自動連線中...';
         badge.className = 'px-2 py-0.5 text-[11px] rounded-full bg-cyan-500/20 text-cyan-300 border border-cyan-500/40';
-        badge.textContent = '驗證中...';
+        badge.textContent = '連線中...';
       } else if (state === 'error') {
+        isConnected = false;
         btn.className = 'px-3 py-2 rounded-xl bg-rose-950/60 hover:bg-rose-900/60 border border-rose-500/40 text-xs font-medium transition flex items-center gap-2';
         dot.className = 'w-2 h-2 rounded-full bg-rose-400';
         label.className = 'text-rose-300';
         label.textContent = '✕ 金鑰無效';
-        if (testBtn) testBtn.classList.remove('hidden');
+        if (guideBtn) guideBtn.classList.remove('hidden');
+        if (pulseDot) pulseDot.className = 'w-2 h-2 rounded-full bg-rose-400 shrink-0';
         badge.className = 'px-2 py-0.5 text-[11px] rounded-full bg-rose-500/20 text-rose-300 border border-rose-500/40';
         badge.textContent = '✕ 連線失敗';
-        syncDot.className = 'w-2 h-2 rounded-full bg-rose-400';
-        syncText.className = 'font-medium text-rose-300';
-        syncText.textContent = detailMsg || 'API Key 驗證失敗，請點右上角重新檢查';
+        saveLocalSessionState();
+      } else {
+        isConnected = false;
+        if (guideBtn) guideBtn.classList.remove('hidden');
+        if (pulseDot) pulseDot.className = 'w-2 h-2 rounded-full bg-amber-400 shrink-0';
       }
     }
 
@@ -369,7 +422,7 @@
 
     function scheduleVerifyKey() {
       clearTimeout(verifyTimer);
-      verifyTimer = setTimeout(() => verifyAndSyncKey(false), 600);
+      verifyTimer = setTimeout(() => verifyAndSyncKey(false), 500);
     }
 
     async function verifyAndSyncKey(manualClick = false) {
@@ -378,6 +431,7 @@
       const hintEl = document.getElementById('modelFetchHint');
 
       if (!apiKey) {
+        updateConnectionUI('idle');
         if (manualClick && hintEl) {
           hintEl.className = 'text-[11px] text-amber-400 mt-1.5';
           hintEl.textContent = '⚠️ 請先輸入您的 API Key。';
@@ -390,7 +444,7 @@
       updateConnectionUI('checking');
       if (hintEl) {
         hintEl.className = 'text-[11px] text-cyan-400 mt-1.5';
-        hintEl.textContent = '⏳ 正在向 Google 驗證金鑰並同步可用模型...';
+        hintEl.textContent = '⏳ 正在向 Google 自動連線並同步模型...';
       }
 
       try {
@@ -405,7 +459,6 @@
           .map(m => m.name.replace(/^models\//, ''))
           .filter(name => name.startsWith('gemini-') && !name.includes('embedding') && !name.includes('imagen') && !name.includes('veo'));
 
-        // 將標準對話模型（flash-lite / flash / pro）排在前面，robotics 等特殊模型排後面
         filtered.sort((a, b) => {
           const score = (n) => {
             if (n.includes('robotics') || n.includes('tts') || n.includes('image')) return 0;
@@ -423,20 +476,45 @@
           populateModelDropdown(availableModels);
         }
 
-        const okMsg = `✓ API 連線成功！已同步 ${availableModels.length} 個可用模型（推薦：${availableModels[0]}）`;
-        updateConnectionUI('connected', okMsg);
+        lastSyncTimeStr = new Date().toTimeString().slice(0, 8);
+        countdownSec = REFRESH_INTERVAL_SEC;
+        updateConnectionUI('connected');
+        updateCountdownLabel();
+
         if (hintEl) {
           hintEl.className = 'text-[11px] text-emerald-400 mt-1.5 font-medium';
-          hintEl.textContent = okMsg;
+          hintEl.textContent = `✓ 連線成功並已存至本機（${availableModels.length} 個模型 · ${lastSyncTimeStr}）`;
         }
       } catch (err) {
-        updateConnectionUI('error', `✕ 連線失敗：${err.message}`);
+        lastSyncTimeStr = '連線失敗';
+        updateConnectionUI('error');
+        updateCountdownLabel();
         if (hintEl) {
           hintEl.className = 'text-[11px] text-rose-400 mt-1.5';
           hintEl.textContent = `✕ 連線失敗：${err.message}`;
         }
       }
     }
+
+    function manualRefreshNow() {
+      countdownSec = REFRESH_INTERVAL_SEC;
+      updateCountdownLabel();
+      if (localStorage.getItem(API_KEY_STORAGE)) {
+        verifyAndSyncKey(true);
+      } else {
+        openTestModal();
+      }
+    }
+
+    setInterval(() => {
+      if (!localStorage.getItem(API_KEY_STORAGE)) return;
+      countdownSec -= 1;
+      if (countdownSec <= 0) {
+        countdownSec = REFRESH_INTERVAL_SEC;
+        verifyAndSyncKey(false);
+      }
+      updateCountdownLabel();
+    }, 1000);
 
     function setTimeframe(tf) {
       currentTimeframe = tf;
@@ -447,6 +525,7 @@
           btn.className = 'tf-btn px-3 py-1.5 rounded-lg text-xs font-medium text-slate-400 hover:text-white transition';
         }
       });
+      saveLocalSessionState();
       renderCharts();
     }
 
@@ -620,12 +699,13 @@
     function openTestModal() {
       const savedKey = localStorage.getItem(API_KEY_STORAGE);
       if (savedKey) document.getElementById('apiKeyInput').value = savedKey;
-      populateModelDropdown(availableModels);
+      restoreSessionInputs();
       document.getElementById('testModal').classList.remove('hidden');
       document.getElementById('testModal').classList.add('flex');
       if (savedKey) verifyAndSyncKey(false);
     }
     function closeTestModal() {
+      saveLocalSessionState();
       document.getElementById('testModal').classList.add('hidden');
       document.getElementById('testModal').classList.remove('flex');
     }
@@ -640,6 +720,7 @@
 
       if (!apiKey) return alert('請輸入 AI Studio API Key');
       localStorage.setItem(API_KEY_STORAGE, apiKey);
+      saveLocalSessionState();
 
       btn.disabled = true;
       btn.textContent = '請求發送中...';
@@ -655,7 +736,10 @@
         const data = await res.json();
         if (!res.ok) throw new Error(data.error?.message || 'API 請求失敗');
 
+        lastSyncTimeStr = new Date().toTimeString().slice(0, 8);
         updateConnectionUI('connected');
+        updateCountdownLabel();
+
         const usage = data.usageMetadata || { promptTokenCount: 0, candidatesTokenCount: 0 };
         const replyText = data.candidates?.[0]?.content?.parts?.[0]?.text || '(無文字回覆)';
         const now = new Date();
@@ -673,7 +757,7 @@
         renderAll();
 
         resultBox.innerHTML = `
-          <div class="text-emerald-400 font-semibold">✓ 請求成功並已計入統計！</div>
+          <div class="text-emerald-400 font-semibold">✓ 請求成功並已存至本機統計！</div>
           <div>Input Tokens: <span class="font-mono text-white">${usage.promptTokenCount}</span> | Output Tokens: <span class="font-mono text-white">${usage.candidatesTokenCount}</span></div>
           <div class="text-slate-400 pt-1 border-t border-slate-800">回覆預覽：${replyText}</div>
         `;
@@ -698,10 +782,20 @@
       renderAll();
     }
 
+    // 每次開啟網頁自動還原並自動連線／存至本機
+    restoreSessionInputs();
+    if (currentTimeframe !== 'day') {
+      setTimeframe(currentTimeframe);
+    } else {
+      renderAll();
+    }
+    updateCountdownLabel();
+
     if (localStorage.getItem(API_KEY_STORAGE)) {
       verifyAndSyncKey(false);
+    } else {
+      updateConnectionUI('idle');
     }
-    renderAll();
   </script>
 </body>
 </html>
