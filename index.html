@@ -2,457 +2,470 @@
 <html lang="zh-TW">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Gemini Family Quota Hub | 家庭配額管理中心 (v1.2.1)</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Gemini API & AI Studio Telemetry | 即時用量監控中心 (v2.1.0)</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
   <style>
-    @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Noto+Sans+TC:wght@400;500;700&display=swap');
+    @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;600;700&family=Noto+Sans+TC:wght@400;500;700&display=swap');
     body {
       font-family: 'Inter', 'Noto Sans TC', sans-serif;
-      background-color: #0b0f19;
+      background-color: #060913;
       color: #e2e8f0;
+      -webkit-tap-highlight-color: transparent;
     }
-    .glass-card {
-      background: rgba(17, 24, 39, 0.85);
-      border: 1px solid rgba(55, 65, 81, 0.6);
-      backdrop-filter: blur(12px);
+    .font-mono { font-family: 'JetBrains Mono', monospace; }
+    .glass-panel {
+      background: linear-gradient(145deg, rgba(17, 24, 39, 0.9), rgba(11, 15, 25, 0.95));
+      border: 1px solid rgba(56, 189, 248, 0.14);
+      box-shadow: 0 8px 32px rgba(0, 0, 0, 0.35);
+      backdrop-filter: blur(14px);
     }
-    ::-webkit-scrollbar { width: 6px; height: 6px; }
-    ::-webkit-scrollbar-track { background: #0b0f19; }
+    .kpi-card {
+      position: relative;
+      overflow: hidden;
+      transition: transform 0.18s ease, border-color 0.18s ease;
+    }
+    .kpi-card:hover {
+      transform: translateY(-2px);
+      border-color: rgba(56, 189, 248, 0.35);
+    }
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+    ::-webkit-scrollbar { width: 5px; height: 5px; }
+    ::-webkit-scrollbar-track { background: #060913; }
     ::-webkit-scrollbar-thumb { background: #334155; border-radius: 3px; }
   </style>
 </head>
-<body class="min-h-screen p-4 md:p-6">
-  <div class="max-w-7xl mx-auto space-y-6">
-    <!-- 頂部導覽列 -->
-    <header class="glass-card rounded-2xl p-4 md:p-5 flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4">
-      <div class="flex items-center gap-3">
-        <div class="w-10 h-10 rounded-xl bg-gradient-to-tr from-blue-600 to-indigo-500 flex items-center justify-center shadow-lg shadow-blue-500/20">
-          <svg class="w-6 h-6 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 10V3L4 14h7v7l9-11h-7z"/>
+<body class="min-h-screen pb-24 md:pb-10">
+  <!-- 頂部固定導覽列 -->
+  <nav class="sticky top-0 z-30 bg-[#060913]/85 backdrop-blur-xl border-b border-slate-800/80">
+    <div class="max-w-7xl mx-auto px-4 md:px-6 h-16 flex items-center justify-between gap-3">
+      <!-- 品牌與版本識別 -->
+      <div class="flex items-center gap-3 min-w-0">
+        <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-cyan-500 to-blue-600 flex items-center justify-center shrink-0 shadow-lg shadow-cyan-500/25">
+          <svg class="w-5 h-5 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.2" d="M13 10V3L4 14h7v7l9-11h-7z"/>
           </svg>
         </div>
-        <div>
-          <div class="flex flex-wrap items-center gap-2.5">
-            <h1 class="text-lg md:text-xl font-bold text-white tracking-tight">Gemini 家庭共用配額管理中心</h1>
-            <span class="px-2 py-0.5 text-xs font-mono font-semibold bg-blue-500/15 text-blue-400 border border-blue-500/30 rounded-full">v1.2.1 個人單機版</span>
-            <span id="lastSavedBadge" class="text-[11px] text-slate-400 font-mono">已自動存檔</span>
+        <div class="truncate">
+          <div class="flex items-center gap-2">
+            <h1 class="text-base md:text-lg font-bold text-white truncate">Gemini API 用量監控中心</h1>
+            <span class="px-2 py-0.5 text-[11px] font-mono font-semibold bg-cyan-500/15 text-cyan-400 border border-cyan-500/30 rounded-full shrink-0">v2.1.0</span>
           </div>
-          <p class="text-xs text-slate-400 mt-0.5">Google One AI Pro 家庭群組點數、對話次數與 2TB 空間本地追蹤（index.html）</p>
+          <p class="text-[11px] text-slate-400 truncate hidden sm:block">AI Studio & API Telemetry · <span class="font-mono text-slate-300">index.html</span></p>
         </div>
       </div>
 
-      <!-- 工具列 -->
-      <div class="flex flex-wrap items-center gap-2">
-        <button onclick="openLogModal()" class="px-3.5 py-2 rounded-xl bg-blue-600 hover:bg-blue-500 text-white text-sm font-medium transition flex items-center gap-1.5 shadow-lg shadow-blue-600/20">
-          <span>+ 記錄用量</span>
+      <!-- 桌機版動作按鈕列 -->
+      <div class="hidden md:flex items-center gap-2">
+        <button onclick="openTestModal()" class="px-4 py-2 rounded-xl bg-gradient-to-r from-cyan-600 to-blue-600 hover:from-cyan-500 hover:to-blue-500 text-white text-xs font-semibold transition flex items-center gap-1.5 shadow-lg shadow-cyan-600/20">
+          <span>⚡ 真實 API 測試計量</span>
         </button>
-        <button onclick="copySummaryText()" class="px-3 py-2 rounded-xl bg-indigo-600/25 hover:bg-indigo-600/40 border border-indigo-500/40 text-indigo-300 text-sm font-medium transition">
-          複製摘要
+        <button onclick="openWebhookModal()" class="px-3 py-2 rounded-xl bg-slate-900 hover:bg-slate-800 border border-slate-700 text-indigo-300 text-xs font-medium transition">
+          n8n 接入碼
         </button>
-        <button onclick="openMemberModal()" class="px-3 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-700 text-slate-200 text-sm font-medium transition">
-          編輯成員／配額
-        </button>
-        <button onclick="exportJSON()" class="px-3 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-700 text-emerald-400 text-sm font-medium transition" title="下載 JSON 備份檔">
+        <div class="h-5 w-px bg-slate-800 mx-1"></div>
+        <button onclick="exportJSON()" class="px-3 py-2 rounded-xl bg-slate-900 hover:bg-slate-800 border border-slate-800 text-emerald-400 text-xs font-medium transition">
           匯出備份
         </button>
-        <label class="px-3 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-700 text-amber-400 text-sm font-medium transition cursor-pointer" title="從 JSON 備份檔還原">
+        <label class="px-3 py-2 rounded-xl bg-slate-900 hover:bg-slate-800 border border-slate-800 text-amber-400 text-xs font-medium transition cursor-pointer">
           匯入還原
           <input type="file" accept=".json" onchange="importJSON(event)" class="hidden" />
         </label>
-        <button onclick="exportCSV()" class="px-3 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-700 text-slate-300 text-sm font-medium transition">
-          匯出 CSV
+        <button onclick="exportCSV()" class="px-3 py-2 rounded-xl bg-slate-900 hover:bg-slate-800 border border-slate-800 text-slate-300 text-xs font-medium transition">
+          CSV
         </button>
       </div>
-    </header>
 
-    <!-- 複製成功提示列 -->
-    <div id="toastBanner" class="hidden fixed bottom-5 right-5 z-50 px-4 py-2.5 rounded-xl bg-emerald-600 text-white text-sm font-medium shadow-xl">
-      已複製用量摘要至剪貼簿！
+      <!-- 手機版右上快速操作 -->
+      <div class="flex md:hidden items-center gap-1.5">
+        <button onclick="openWebhookModal()" class="px-2.5 py-1.5 rounded-lg bg-slate-900 border border-slate-700 text-indigo-300 text-xs font-medium">
+          接入碼
+        </button>
+        <button onclick="exportJSON()" class="px-2.5 py-1.5 rounded-lg bg-slate-900 border border-slate-700 text-emerald-400 text-xs font-medium">
+          備份
+        </button>
+      </div>
     </div>
+  </nav>
 
-    <!-- 家庭共用池總覽橫幅 -->
-    <section class="glass-card rounded-2xl p-5 space-y-4">
-      <div class="flex flex-col md:flex-row md:items-center justify-between gap-2">
-        <div>
-          <h2 class="text-sm font-semibold text-slate-300 uppercase tracking-wider">家庭共用 AI 點數總池（本月進度）</h2>
-          <p id="poolSummaryText" class="text-2xl font-bold text-white mt-1">0 / 1,000 點 (0%)</p>
-        </div>
-        <div id="warningBadge" class="hidden px-3 py-1.5 rounded-xl bg-rose-500/15 border border-rose-500/40 text-rose-300 text-xs font-medium">
-          ⚠️ 警告：全家人 AI 點數總消耗已超過 80%！
-        </div>
+  <main class="max-w-7xl mx-auto px-4 md:px-6 pt-5 space-y-5">
+    <!-- 官方後台快速檢核列 (橫向滑動支援手機) -->
+    <section class="glass-panel rounded-2xl p-3.5 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+      <div class="flex items-center gap-2 text-xs text-slate-300 shrink-0">
+        <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
+        <span class="font-medium">AI Studio 官方後台直達</span>
       </div>
-
-      <!-- 多成員分段進度條 -->
-      <div class="w-full h-4 bg-slate-800/90 rounded-full overflow-hidden flex p-0.5 border border-slate-700/70" id="segmentedBar"></div>
-
-      <!-- 成員圖例 -->
-      <div class="flex flex-wrap gap-4 pt-1" id="memberLegend"></div>
-    </section>
-
-    <!-- KPI 數據卡片 -->
-    <section class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-      <div class="glass-card rounded-2xl p-4">
-        <p class="text-xs text-slate-400">累計 AI 點數消耗</p>
-        <p id="kpiPoints" class="text-2xl font-bold text-white mt-1">0</p>
-        <p id="kpiPointsSub" class="text-xs text-blue-400 mt-1">本地紀錄總計</p>
-      </div>
-      <div class="glass-card rounded-2xl p-4">
-        <p class="text-xs text-slate-400">累計 Gemini 對話／任務次數</p>
-        <p id="kpiCalls" class="text-2xl font-bold text-white mt-1">0 次</p>
-        <p class="text-xs text-emerald-400 mt-1">含對話、生圖與研究</p>
-      </div>
-      <div class="glass-card rounded-2xl p-4">
-        <p class="text-xs text-slate-400">家庭共用雲端空間 (2,048 GB)</p>
-        <p id="kpiStorage" class="text-2xl font-bold text-white mt-1">0 GB</p>
-        <p id="kpiStorageSub" class="text-xs text-purple-400 mt-1">剩餘 2,048 GB</p>
-      </div>
-      <div class="glass-card rounded-2xl p-4">
-        <p class="text-xs text-slate-400">最高用量成員</p>
-        <p id="kpiTopMember" class="text-2xl font-bold text-white mt-1">-</p>
-        <p id="kpiTopMemberSub" class="text-xs text-amber-400 mt-1">佔比 0%</p>
+      <div class="flex items-center gap-2 overflow-x-auto no-scrollbar pb-0.5 sm:pb-0">
+        <a href="https://aistudio.google.com/app/plan_information" target="_blank" rel="noopener noreferrer" class="shrink-0 px-3 py-1.5 rounded-lg bg-slate-900/90 hover:bg-slate-800 border border-slate-700/80 text-xs text-cyan-400 font-medium transition">
+          ↗ 配額與速率限制 (RPM/TPM)
+        </a>
+        <a href="https://aistudio.google.com/app/apikey" target="_blank" rel="noopener noreferrer" class="shrink-0 px-3 py-1.5 rounded-lg bg-slate-900/90 hover:bg-slate-800 border border-slate-700/80 text-xs text-blue-400 font-medium transition">
+          ↗ API Keys 管理
+        </a>
+        <a href="https://console.cloud.google.com/billing" target="_blank" rel="noopener noreferrer" class="shrink-0 px-3 py-1.5 rounded-lg bg-slate-900/90 hover:bg-slate-800 border border-slate-700/80 text-xs text-purple-400 font-medium transition">
+          ↗ Google Cloud 帳單
+        </a>
       </div>
     </section>
 
-    <!-- 時間維度切換與圖表區 -->
-    <section class="grid grid-cols-1 lg:grid-cols-3 gap-6">
-      <div class="glass-card rounded-2xl p-5 lg:col-span-2 space-y-4">
-        <div class="flex flex-wrap items-center justify-between gap-2">
-          <h3 class="text-base font-semibold text-white">成員用量趨勢統計</h3>
-          <div class="inline-flex rounded-xl bg-slate-900 p-1 border border-slate-800" id="timeframeTabs">
-            <button data-tf="day" onclick="setTimeframe('day')" class="tf-btn px-3 py-1 rounded-lg text-xs font-medium bg-blue-600 text-white">日 Day</button>
-            <button data-tf="week" onclick="setTimeframe('week')" class="tf-btn px-3 py-1 rounded-lg text-xs font-medium text-slate-400 hover:text-white">週 Weeks</button>
-            <button data-tf="month" onclick="setTimeframe('month')" class="tf-btn px-3 py-1 rounded-lg text-xs font-medium text-slate-400 hover:text-white">月 Month</button>
-            <button data-tf="year" onclick="setTimeframe('year')" class="tf-btn px-3 py-1 rounded-lg text-xs font-medium text-slate-400 hover:text-white">年 Year</button>
+    <!-- 4 張核心 KPI 指標卡（手機 2 欄 / 桌機 4 欄，資訊更緊湊） -->
+    <section class="grid grid-cols-2 lg:grid-cols-4 gap-3.5 md:gap-4">
+      <div class="glass-panel kpi-card rounded-2xl p-4">
+        <div class="flex items-center justify-between">
+          <span class="text-xs text-slate-400">累計請求次數</span>
+          <span class="w-7 h-7 rounded-lg bg-cyan-500/10 text-cyan-400 flex items-center justify-center text-xs font-mono">REQ</span>
+        </div>
+        <p id="kpiRequests" class="text-2xl md:text-3xl font-bold text-white font-mono mt-2">0</p>
+        <p class="text-[11px] text-cyan-400/90 mt-1 truncate">真實測試與自動遙測</p>
+      </div>
+
+      <div class="glass-panel kpi-card rounded-2xl p-4">
+        <div class="flex items-center justify-between">
+          <span class="text-xs text-slate-400">Input Tokens</span>
+          <span class="w-7 h-7 rounded-lg bg-blue-500/10 text-blue-400 flex items-center justify-center text-xs font-mono">IN</span>
+        </div>
+        <p id="kpiInputTokens" class="text-2xl md:text-3xl font-bold text-white font-mono mt-2">0</p>
+        <p class="text-[11px] text-blue-400/90 mt-1 truncate">Prompt 輸入總量</p>
+      </div>
+
+      <div class="glass-panel kpi-card rounded-2xl p-4">
+        <div class="flex items-center justify-between">
+          <span class="text-xs text-slate-400">Output Tokens</span>
+          <span class="w-7 h-7 rounded-lg bg-emerald-500/10 text-emerald-400 flex items-center justify-center text-xs font-mono">OUT</span>
+        </div>
+        <p id="kpiOutputTokens" class="text-2xl md:text-3xl font-bold text-white font-mono mt-2">0</p>
+        <p class="text-[11px] text-emerald-400/90 mt-1 truncate">Response 生成總量</p>
+      </div>
+
+      <div class="glass-panel kpi-card rounded-2xl p-4">
+        <div class="flex items-center justify-between">
+          <span class="text-xs text-slate-400">預估累計費用</span>
+          <span class="w-7 h-7 rounded-lg bg-amber-500/10 text-amber-400 flex items-center justify-center text-xs font-mono">USD</span>
+        </div>
+        <p id="kpiCost" class="text-2xl md:text-3xl font-bold text-white font-mono mt-2">$0.0000</p>
+        <p id="kpiCostTwd" class="text-[11px] text-amber-400 font-mono mt-1 truncate">≈ NT$ 0.00</p>
+      </div>
+    </section>
+
+    <!-- 雙欄視覺化分析區（比例 8:4，視覺重心清晰） -->
+    <section class="grid grid-cols-1 lg:grid-cols-12 gap-5">
+      <div class="glass-panel rounded-2xl p-5 lg:col-span-8 flex flex-col justify-between space-y-4">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <div>
+            <h2 class="text-base font-bold text-white">Token 消耗歷史趨勢</h2>
+            <p class="text-xs text-slate-400">按時間區間檢視各模型總權杖變化</p>
+          </div>
+          <!-- 分段式時間切換器 -->
+          <div class="grid grid-cols-4 sm:inline-flex rounded-xl bg-slate-950/90 p-1 border border-slate-800">
+            <button data-tf="day" onclick="setTimeframe('day')" class="tf-btn px-3 py-1.5 rounded-lg text-xs font-semibold bg-cyan-600 text-white transition">日 Day</button>
+            <button data-tf="week" onclick="setTimeframe('week')" class="tf-btn px-3 py-1.5 rounded-lg text-xs font-medium text-slate-400 hover:text-white transition">週 Week</button>
+            <button data-tf="month" onclick="setTimeframe('month')" class="tf-btn px-3 py-1.5 rounded-lg text-xs font-medium text-slate-400 hover:text-white transition">月 Month</button>
+            <button data-tf="year" onclick="setTimeframe('year')" class="tf-btn px-3 py-1.5 rounded-lg text-xs font-medium text-slate-400 hover:text-white transition">年 Year</button>
           </div>
         </div>
-        <div class="h-72">
-          <canvas id="trendChart"></canvas>
+        <div class="h-64 md:h-72 w-full">
+          <canvas id="tokenChart"></canvas>
         </div>
       </div>
 
-      <div class="glass-card rounded-2xl p-5 space-y-4">
-        <h3 class="text-base font-semibold text-white">各成員消耗佔比</h3>
-        <div class="h-72 flex items-center justify-center">
-          <canvas id="shareChart"></canvas>
+      <div class="glass-panel rounded-2xl p-5 lg:col-span-4 flex flex-col justify-between space-y-4">
+        <div>
+          <h2 class="text-base font-bold text-white">模型用量佔比</h2>
+          <p class="text-xs text-slate-400">Pro / Flash / Flash-Lite 分佈</p>
         </div>
+        <div class="h-56 md:h-64 flex items-center justify-center relative">
+          <canvas id="modelChart"></canvas>
+        </div>
+        <div id="modelSummaryChips" class="grid grid-cols-3 gap-2 pt-2 border-t border-slate-800/80 text-center"></div>
       </div>
     </section>
 
-    <!-- 成員配額明細卡片 -->
-    <section class="space-y-3">
-      <h3 class="text-base font-semibold text-white">家庭成員個人額度與雲端空間</h3>
-      <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4" id="memberCards"></div>
-    </section>
-
-    <!-- 歷史用量明細表 -->
-    <section class="glass-card rounded-2xl p-5 space-y-4">
-      <div class="flex flex-wrap items-center justify-between gap-2">
-        <h3 class="text-base font-semibold text-white">用量登錄明細紀錄</h3>
-        <div class="flex items-center gap-2">
-          <select id="filterMember" onchange="renderAll()" class="bg-slate-900 border border-slate-700 text-slate-200 text-xs rounded-xl px-3 py-1.5">
-            <option value="ALL">顯示全部成員</option>
+    <!-- 遙測明細區（桌機表格 + 手機自適應卡片，告別左右難滑） -->
+    <section class="glass-panel rounded-2xl p-5 space-y-4">
+      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+        <div>
+          <h2 class="text-base font-bold text-white">API 呼叫遙測明細</h2>
+          <p class="text-xs text-slate-400">每筆請求的真實 Token 與估算成本紀錄</p>
+        </div>
+        <div class="flex flex-wrap items-center gap-2">
+          <select id="modelFilter" onchange="renderAll()" class="bg-slate-900 border border-slate-700 text-slate-200 text-xs rounded-xl px-3 py-1.5">
+            <option value="ALL">全部模型</option>
+            <option value="gemini-2.5-pro">gemini-2.5-pro</option>
+            <option value="gemini-2.5-flash">gemini-2.5-flash</option>
+            <option value="gemini-2.5-flash-lite">gemini-2.5-flash-lite</option>
           </select>
-          <button onclick="resetDemoData()" class="bg-slate-900 hover:bg-rose-950/50 border border-slate-700 text-rose-400 text-xs rounded-xl px-3 py-1.5 transition">
-            重設為預設範例
+          <button onclick="addSimulatedCall()" class="px-3 py-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-700 text-cyan-400 text-xs font-medium transition">
+            + 模擬一筆
+          </button>
+          <label class="md:hidden px-3 py-1.5 rounded-xl bg-slate-800 border border-slate-700 text-amber-400 text-xs font-medium cursor-pointer">
+            匯入還原
+            <input type="file" accept=".json" onchange="importJSON(event)" class="hidden" />
+          </label>
+          <button onclick="clearAllLogs()" class="px-3 py-1.5 rounded-xl bg-slate-900 hover:bg-rose-950/60 border border-slate-800 text-rose-400 text-xs font-medium transition">
+            清空
           </button>
         </div>
       </div>
-      <div class="overflow-x-auto">
+
+      <!-- 桌機版明細表格 -->
+      <div class="hidden md:block overflow-x-auto">
         <table class="w-full text-left border-collapse text-sm">
           <thead>
             <tr class="border-b border-slate-800 text-slate-400 text-xs">
-              <th class="py-2.5 px-3">日期</th>
-              <th class="py-2.5 px-3">成員</th>
-              <th class="py-2.5 px-3">使用項目</th>
-              <th class="py-2.5 px-3 text-right">消耗點數</th>
-              <th class="py-2.5 px-3 text-right">對話次數</th>
-              <th class="py-2.5 px-3">備註</th>
+              <th class="py-2.5 px-3">時間</th>
+              <th class="py-2.5 px-3">來源專案</th>
+              <th class="py-2.5 px-3">模型 (Model)</th>
+              <th class="py-2.5 px-3 text-right">Input</th>
+              <th class="py-2.5 px-3 text-right">Output</th>
+              <th class="py-2.5 px-3 text-right">預估費用</th>
               <th class="py-2.5 px-3 text-center">操作</th>
             </tr>
           </thead>
           <tbody id="logsTableBody" class="divide-y divide-slate-800/60"></tbody>
         </table>
       </div>
+
+      <!-- 手機版卡片式明細列表 -->
+      <div id="mobileLogCards" class="md:hidden space-y-2.5"></div>
     </section>
 
-    <!-- 頁尾版本資訊 -->
-    <footer class="text-center text-xs text-slate-500 pb-2">
-      Gemini Family Quota Hub · 版本 <strong class="text-slate-400">v1.2.1</strong> · 檔名 <span class="font-mono">index.html</span> · 本地瀏覽器儲存（LocalStorage）
+    <footer class="text-center text-xs text-slate-500 pb-4">
+      Gemini API & AI Studio Telemetry · 版本 <strong class="text-slate-400">v2.1.0</strong> · 檔名 <span class="font-mono text-slate-400">index.html</span>
     </footer>
   </div>
 
-  <!-- 新增用量彈窗 -->
-  <div id="logModal" class="fixed inset-0 bg-black/70 hidden items-center justify-center p-4 z-50">
-    <div class="glass-card rounded-2xl max-w-md w-full p-6 space-y-4 border border-slate-700">
-      <h3 class="text-lg font-bold text-white">記錄 Gemini 用量</h3>
+  <!-- 手機版底部浮動快捷操作列 -->
+  <div class="md:hidden fixed bottom-0 inset-x-0 z-30 bg-[#0b101d]/95 backdrop-blur-xl border-t border-slate-800 px-4 py-2.5 flex items-center gap-2">
+    <button onclick="openTestModal()" class="flex-1 py-2.5 rounded-xl bg-gradient-to-r from-cyan-600 to-blue-600 text-white text-xs font-semibold shadow-lg shadow-cyan-600/25">
+      ⚡ 真實 API 測試計量
+    </button>
+    <button onclick="exportCSV()" class="px-3.5 py-2.5 rounded-xl bg-slate-800 border border-slate-700 text-slate-200 text-xs font-medium">
+      匯出 CSV
+    </button>
+  </div>
+
+  <!-- 真實 API 測試彈窗 -->
+  <div id="testModal" class="fixed inset-0 bg-black/80 hidden items-center justify-center p-4 z-50">
+    <div class="glass-panel rounded-2xl max-w-lg w-full p-5 md:p-6 space-y-4 border border-slate-700 max-h-[90vh] overflow-y-auto">
+      <div class="flex items-center justify-between">
+        <h3 class="text-base md:text-lg font-bold text-white">⚡ 真實 Gemini API 呼叫與計量</h3>
+        <button onclick="closeTestModal()" class="w-7 h-7 rounded-lg bg-slate-800 text-slate-400 hover:text-white text-xs">✕</button>
+      </div>
+      <p class="text-xs text-slate-400 leading-relaxed">輸入 AI Studio API Key（僅存於本機瀏覽器），發送測試請求並直接抓取官方回傳的 <code class="text-cyan-400">usageMetadata</code>。</p>
       <div class="space-y-3 text-sm">
         <div>
-          <label class="block text-slate-400 text-xs mb-1">選擇成員</label>
-          <select id="logMember" class="w-full bg-slate-900 border border-slate-700 rounded-xl px-3 py-2 text-white"></select>
+          <label class="block text-slate-400 text-xs mb-1">AI Studio API Key (AIzaSy...)</label>
+          <input type="password" id="apiKeyInput" placeholder="貼上您的 Gemini API Key" class="w-full bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-white font-mono text-xs" />
         </div>
-        <div>
-          <label class="block text-slate-400 text-xs mb-1">使用功能預設（自動帶入點數）</label>
-          <select id="logPreset" onchange="applyPreset()" class="w-full bg-slate-900 border border-slate-700 rounded-xl px-3 py-2 text-white">
-            <option value="chat|5|1">Gemini 進階模型對話 (5 點 / 1 次)</option>
-            <option value="image|20|1">Imagen 圖片生成 (20 點 / 1 次)</option>
-            <option value="video|100|1">Veo 影片生成 (100 點 / 1 次)</option>
-            <option value="research|30|1">Deep Research 深度研究 (30 點 / 1 次)</option>
-            <option value="custom|10|1">自訂消耗數值</option>
-          </select>
-        </div>
-        <div class="grid grid-cols-2 gap-3">
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
           <div>
-            <label class="block text-slate-400 text-xs mb-1">消耗 AI 點數</label>
-            <input type="number" id="logPoints" value="5" min="0" class="w-full bg-slate-900 border border-slate-700 rounded-xl px-3 py-2 text-white" />
+            <label class="block text-slate-400 text-xs mb-1">選擇模型</label>
+            <select id="apiModelSelect" class="w-full bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-white text-xs">
+              <option value="gemini-2.5-flash">gemini-2.5-flash</option>
+              <option value="gemini-2.5-pro">gemini-2.5-pro</option>
+              <option value="gemini-2.5-flash-lite">gemini-2.5-flash-lite</option>
+            </select>
           </div>
           <div>
-            <label class="block text-slate-400 text-xs mb-1">對話／操作次數</label>
-            <input type="number" id="logCalls" value="1" min="1" class="w-full bg-slate-900 border border-slate-700 rounded-xl px-3 py-2 text-white" />
+            <label class="block text-slate-400 text-xs mb-1">來源標籤</label>
+            <input type="text" id="apiSourceInput" value="AI Studio 測試" class="w-full bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-white text-xs" />
           </div>
         </div>
         <div>
-          <label class="block text-slate-400 text-xs mb-1">日期</label>
-          <input type="date" id="logDate" class="w-full bg-slate-900 border border-slate-700 rounded-xl px-3 py-2 text-white" />
+          <label class="block text-slate-400 text-xs mb-1">測試 Prompt</label>
+          <textarea id="apiPromptInput" rows="2" class="w-full bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-white text-xs">請用一句話說明什麼是 Token 計費。</textarea>
         </div>
-        <div>
-          <label class="block text-slate-400 text-xs mb-1">備註說明（選填）</label>
-          <input type="text" id="logNote" placeholder="例如：程式除錯、旅遊規劃、資料整理" class="w-full bg-slate-900 border border-slate-700 rounded-xl px-3 py-2 text-white" />
-        </div>
+        <div id="apiResultBox" class="hidden p-3 rounded-xl bg-slate-950 border border-slate-800 text-xs text-slate-300 space-y-1"></div>
       </div>
       <div class="flex justify-end gap-2 pt-2">
-        <button onclick="closeLogModal()" class="px-4 py-2 rounded-xl bg-slate-800 text-slate-300 text-sm">取消</button>
-        <button onclick="saveLog()" class="px-4 py-2 rounded-xl bg-blue-600 hover:bg-blue-500 text-white text-sm font-medium">確認儲存</button>
+        <button onclick="closeTestModal()" class="px-4 py-2 rounded-xl bg-slate-800 text-slate-300 text-xs font-medium">關閉</button>
+        <button id="runApiBtn" onclick="runRealApiTest()" class="px-4 py-2 rounded-xl bg-cyan-600 hover:bg-cyan-500 text-white text-xs font-semibold">發送真實請求並記錄</button>
       </div>
     </div>
   </div>
 
-  <!-- 編輯成員彈窗 -->
-  <div id="memberModal" class="fixed inset-0 bg-black/70 hidden items-center justify-center p-4 z-50">
-    <div class="glass-card rounded-2xl max-w-2xl w-full p-6 space-y-4 border border-slate-700 max-h-[90vh] overflow-y-auto">
+  <!-- n8n / 外部接入說明彈窗 -->
+  <div id="webhookModal" class="fixed inset-0 bg-black/80 hidden items-center justify-center p-4 z-50">
+    <div class="glass-panel rounded-2xl max-w-xl w-full p-5 md:p-6 space-y-4 border border-slate-700">
       <div class="flex items-center justify-between">
-        <h3 class="text-lg font-bold text-white">編輯家庭成員與月配額</h3>
-        <button onclick="addMemberRow()" class="px-3 py-1 rounded-lg bg-emerald-600/20 text-emerald-400 border border-emerald-500/30 text-xs">+ 新增成員 (上限6人)</button>
+        <h3 class="text-base md:text-lg font-bold text-white">n8n / Apps Script 自動寫入網址參數</h3>
+        <button onclick="closeWebhookModal()" class="w-7 h-7 rounded-lg bg-slate-800 text-slate-400 hover:text-white text-xs">✕</button>
       </div>
-      <div id="memberEditList" class="space-y-3"></div>
-      <div class="flex justify-end gap-2 pt-2">
-        <button onclick="closeMemberModal()" class="px-4 py-2 rounded-xl bg-slate-800 text-slate-300 text-sm">取消</button>
-        <button onclick="saveMembers()" class="px-4 py-2 rounded-xl bg-blue-600 hover:bg-blue-500 text-white text-sm font-medium">儲存成員設定</button>
+      <p class="text-xs text-slate-300 leading-relaxed">
+        開啟本網頁時在網址後方帶入查詢參數（Query String），載入當下會自動將該筆真實 Token 用量寫入統計並清除參數：
+      </p>
+      <div class="p-3 rounded-xl bg-slate-950 border border-slate-800 font-mono text-xs text-cyan-300 break-all">
+        https://andygan73.github.io/Gemini-Dashboard/index.html?add=1&model=gemini-2.5-flash&in=1250&out=480&src=n8n-bot
+      </div>
+      <ul class="text-xs text-slate-400 space-y-1 list-disc pl-4">
+        <li><code class="text-slate-200">model</code>：模型名稱（<code class="text-slate-200">gemini-2.5-flash</code> / <code class="text-slate-200">gemini-2.5-pro</code>）</li>
+        <li><code class="text-slate-200">in</code>：真實的 <code class="text-slate-200">promptTokenCount</code></li>
+        <li><code class="text-slate-200">out</code>：真實的 <code class="text-slate-200">candidatesTokenCount</code></li>
+        <li><code class="text-slate-200">src</code>：來源工作流名稱（選填）</li>
+      </ul>
+      <div class="flex justify-end">
+        <button onclick="closeWebhookModal()" class="px-4 py-2 rounded-xl bg-slate-800 text-slate-200 text-xs font-medium">了解</button>
       </div>
     </div>
   </div>
 
   <script>
-    const APP_VERSION = 'v1.2.1';
-    const STORAGE_KEY = 'gemini_family_quota_hub_v1_2';
-    const LEGACY_KEYS = ['gemini_family_quota_hub_v1_1', 'gemini_family_quota_hub_v1_0'];
-    const TOTAL_POOL_POINTS = 1000;
-    const TOTAL_POOL_STORAGE = 2048;
+    const APP_VERSION = 'v2.1.0';
+    const STORAGE_KEY = 'gemini_api_telemetry_v2_1';
+    const LEGACY_KEYS = ['gemini_api_telemetry_v2_0'];
+    const API_KEY_STORAGE = 'gemini_aistudio_saved_key';
+    const USD_TO_TWD = 32.5;
 
-    const defaultData = {
-      version: APP_VERSION,
-      members: [
-        { id: 'm1', name: '成員 1 (管理員)', quota: 400, storage: 420, color: '#3b82f6' },
-        { id: 'm2', name: '成員 2', quota: 300, storage: 580, color: '#ec4899' },
-        { id: 'm3', name: '成員 3', quota: 150, storage: 120, color: '#10b981' },
-        { id: 'm4', name: '成員 4', quota: 150, storage: 95, color: '#f59e0b' }
-      ],
-      logs: [
-        { id: 'l1', memberId: 'm1', type: 'Deep Research 深度研究', points: 30, calls: 1, date: new Date().toISOString().slice(0,10), note: '資料整理與分析' },
-        { id: 'l2', memberId: 'm2', type: 'Imagen 圖片生成', points: 20, calls: 1, date: new Date().toISOString().slice(0,10), note: '行程封面圖' },
-        { id: 'l3', memberId: 'm3', type: 'Gemini 進階模型對話', points: 15, calls: 3, date: new Date().toISOString().slice(0,10), note: '程式除錯' }
-      ]
+    const MODEL_PRICING = {
+      'gemini-2.5-pro': { label: '2.5 Pro', in: 1.25, out: 10.00, color: '#3b82f6' },
+      'gemini-2.5-flash': { label: '2.5 Flash', in: 0.15, out: 0.60, color: '#06b6d4' },
+      'gemini-2.5-flash-lite': { label: 'Flash-Lite', in: 0.075, out: 0.30, color: '#10b981' }
     };
 
-    function loadInitialState() {
-      const current = localStorage.getItem(STORAGE_KEY);
-      if (current) return JSON.parse(current);
+    const defaultLogs = [
+      { id: 't1', time: new Date().toISOString().slice(0, 16).replace('T', ' '), date: new Date().toISOString().slice(0, 10), source: 'n8n 自動化', model: 'gemini-2.5-flash', inTokens: 4200, outTokens: 1150 },
+      { id: 't2', time: new Date().toISOString().slice(0, 16).replace('T', ' '), date: new Date().toISOString().slice(0, 10), source: 'AI Studio', model: 'gemini-2.5-pro', inTokens: 8500, outTokens: 2400 }
+    ];
+
+    function loadLogs() {
+      const cur = localStorage.getItem(STORAGE_KEY);
+      if (cur) return JSON.parse(cur);
       for (const k of LEGACY_KEYS) {
         const old = localStorage.getItem(k);
         if (old) {
-          const parsed = JSON.parse(old);
-          parsed.version = APP_VERSION;
-          localStorage.setItem(STORAGE_KEY, JSON.stringify(parsed));
-          return parsed;
+          localStorage.setItem(STORAGE_KEY, old);
+          return JSON.parse(old);
         }
       }
-      return JSON.parse(JSON.stringify(defaultData));
+      return defaultLogs;
     }
 
-    let state = loadInitialState();
+    let logs = loadLogs();
     let currentTimeframe = 'day';
-    let trendChartInstance = null;
-    let shareChartInstance = null;
+    let tokenChartInstance = null;
+    let modelChartInstance = null;
 
     function persist() {
-      state.version = APP_VERSION;
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
-      const now = new Date().toTimeString().slice(0, 8);
-      const badge = document.getElementById('lastSavedBadge');
-      if (badge) badge.textContent = `已自動存檔 (${now})`;
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(logs));
     }
 
-    function showToast(msg) {
-      const el = document.getElementById('toastBanner');
-      el.textContent = msg;
-      el.classList.remove('hidden');
-      setTimeout(() => el.classList.add('hidden'), 2200);
+    function calcCost(model, inTok, outTok) {
+      const p = MODEL_PRICING[model] || MODEL_PRICING['gemini-2.5-flash'];
+      return (inTok / 1000000) * p.in + (outTok / 1000000) * p.out;
     }
 
-    function copySummaryText() {
-      const memberStats = {};
-      state.members.forEach(m => memberStats[m.id] = { points: 0, calls: 0 });
-      state.logs.forEach(log => {
-        if (memberStats[log.memberId]) {
-          memberStats[log.memberId].points += Number(log.points);
-          memberStats[log.memberId].calls += Number(log.calls);
-        }
-      });
-      const totalPts = Object.values(memberStats).reduce((s, x) => s + x.points, 0);
-      const totalCalls = Object.values(memberStats).reduce((s, x) => s + x.calls, 0);
-      const lines = [
-        `📊 Gemini 家庭配額摘要 (${APP_VERSION})`,
-        `總消耗：${totalPts} / ${TOTAL_POOL_POINTS} 點（共 ${totalCalls} 次操作）`,
-        ...state.members.map(m => `• ${m.name}：${memberStats[m.id]?.points || 0} 點 / ${memberStats[m.id]?.calls || 0} 次`)
-      ];
-      navigator.clipboard.writeText(lines.join('\n')).then(() => {
-        showToast('已複製用量摘要至剪貼簿！');
-      });
-    }
-
-    function resetDemoData() {
-      if (!confirm('確定要將目前本地紀錄重設為預設範例嗎？（建議先匯出備份）')) return;
-      state = JSON.parse(JSON.stringify(defaultData));
-      persist();
-      renderAll();
-      showToast('已重設為預設範例');
+    function checkUrlIngest() {
+      const params = new URLSearchParams(window.location.search);
+      if (params.get('add') === '1') {
+        const model = params.get('model') || 'gemini-2.5-flash';
+        const inTokens = Number(params.get('in')) || 0;
+        const outTokens = Number(params.get('out')) || 0;
+        const source = params.get('src') || '外部自動接入';
+        const now = new Date();
+        logs.unshift({
+          id: 'u' + Date.now(),
+          time: now.toISOString().slice(0, 16).replace('T', ' '),
+          date: now.toISOString().slice(0, 10),
+          source,
+          model,
+          inTokens,
+          outTokens
+        });
+        persist();
+        window.history.replaceState({}, document.title, window.location.pathname);
+      }
     }
 
     function setTimeframe(tf) {
       currentTimeframe = tf;
       document.querySelectorAll('.tf-btn').forEach(btn => {
         if (btn.dataset.tf === tf) {
-          btn.className = 'tf-btn px-3 py-1 rounded-lg text-xs font-medium bg-blue-600 text-white';
+          btn.className = 'tf-btn px-3 py-1.5 rounded-lg text-xs font-semibold bg-cyan-600 text-white transition';
         } else {
-          btn.className = 'tf-btn px-3 py-1 rounded-lg text-xs font-medium text-slate-400 hover:text-white';
+          btn.className = 'tf-btn px-3 py-1.5 rounded-lg text-xs font-medium text-slate-400 hover:text-white transition';
         }
       });
       renderCharts();
     }
 
     function renderAll() {
-      const filterId = document.getElementById('filterMember').value || 'ALL';
-      const filterSelect = document.getElementById('filterMember');
-      filterSelect.innerHTML = `<option value="ALL">顯示全部成員</option>` +
-        state.members.map(m => `<option value="${m.id}" ${filterId === m.id ? 'selected' : ''}>${m.name}</option>`).join('');
+      const selectedModel = document.getElementById('modelFilter').value || 'ALL';
+      const visibleLogs = selectedModel === 'ALL' ? logs : logs.filter(l => l.model === selectedModel);
 
-      const memberStats = {};
-      state.members.forEach(m => memberStats[m.id] = { points: 0, calls: 0 });
-      state.logs.forEach(log => {
-        if (memberStats[log.memberId]) {
-          memberStats[log.memberId].points += Number(log.points);
-          memberStats[log.memberId].calls += Number(log.calls);
-        }
-      });
+      const totalReq = visibleLogs.length;
+      const totalIn = visibleLogs.reduce((s, x) => s + Number(x.inTokens), 0);
+      const totalOut = visibleLogs.reduce((s, x) => s + Number(x.outTokens), 0);
+      const totalUsd = visibleLogs.reduce((s, x) => s + calcCost(x.model, Number(x.inTokens), Number(x.outTokens)), 0);
 
-      const totalPointsUsed = Object.values(memberStats).reduce((s, x) => s + x.points, 0);
-      const totalCalls = Object.values(memberStats).reduce((s, x) => s + x.calls, 0);
-      const totalStorageUsed = state.members.reduce((s, m) => s + Number(m.storage), 0);
-      const poolPct = Math.round((totalPointsUsed / TOTAL_POOL_POINTS) * 100);
+      document.getElementById('kpiRequests').textContent = totalReq.toLocaleString();
+      document.getElementById('kpiInputTokens').textContent = totalIn.toLocaleString();
+      document.getElementById('kpiOutputTokens').textContent = totalOut.toLocaleString();
+      document.getElementById('kpiCost').textContent = '$' + totalUsd.toFixed(4);
+      document.getElementById('kpiCostTwd').textContent = `≈ NT$ ${(totalUsd * USD_TO_TWD).toFixed(2)}`;
 
-      document.getElementById('poolSummaryText').textContent = `${totalPointsUsed.toLocaleString()} / ${TOTAL_POOL_POINTS.toLocaleString()} 點 (${poolPct}%)`;
-      const warnBadge = document.getElementById('warningBadge');
-      poolPct >= 80 ? warnBadge.classList.remove('hidden') : warnBadge.classList.add('hidden');
-
-      const bar = document.getElementById('segmentedBar');
-      const legend = document.getElementById('memberLegend');
-      bar.innerHTML = '';
-      legend.innerHTML = '';
-      state.members.forEach(m => {
-        const pts = memberStats[m.id]?.points || 0;
-        const widthPct = Math.min(100, (pts / TOTAL_POOL_POINTS) * 100);
-        if (widthPct > 0) {
-          const seg = document.createElement('div');
-          seg.style.width = widthPct + '%';
-          seg.style.backgroundColor = m.color;
-          seg.className = 'h-full first:rounded-l-full last:rounded-r-full transition-all';
-          seg.title = `${m.name}: ${pts} 點`;
-          bar.appendChild(seg);
-        }
-        legend.innerHTML += `
-          <div class="flex items-center gap-1.5 text-xs text-slate-300">
-            <span class="w-2.5 h-2.5 rounded-full" style="background:${m.color}"></span>
-            <span>${m.name}：<strong>${pts}</strong> 點</span>
-          </div>`;
-      });
-
-      document.getElementById('kpiPoints').textContent = totalPointsUsed.toLocaleString() + ' 點';
-      document.getElementById('kpiCalls').textContent = totalCalls.toLocaleString() + ' 次';
-      document.getElementById('kpiStorage').textContent = `${totalStorageUsed.toLocaleString()} GB`;
-      document.getElementById('kpiStorageSub').textContent = `剩餘 ${(TOTAL_POOL_STORAGE - totalStorageUsed).toLocaleString()} GB`;
-
-      let topMember = { name: '-', points: 0 };
-      state.members.forEach(m => {
-        const pts = memberStats[m.id]?.points || 0;
-        if (pts > topMember.points) topMember = { name: m.name, points: pts };
-      });
-      const topPct = totalPointsUsed > 0 ? Math.round((topMember.points / totalPointsUsed) * 100) : 0;
-      document.getElementById('kpiTopMember').textContent = topMember.name;
-      document.getElementById('kpiTopMemberSub').textContent = `消耗 ${topMember.points} 點（佔全體 ${topPct}%）`;
-
-      const cardsEl = document.getElementById('memberCards');
-      cardsEl.innerHTML = state.members.map(m => {
-        const st = memberStats[m.id] || { points: 0, calls: 0 };
-        const pct = m.quota > 0 ? Math.min(100, Math.round((st.points / m.quota) * 100)) : 0;
-        return `
-          <div class="glass-card rounded-2xl p-4 space-y-3">
-            <div class="flex items-center justify-between">
-              <div class="flex items-center gap-2">
-                <span class="w-3 h-3 rounded-full" style="background:${m.color}"></span>
-                <h4 class="font-semibold text-white text-sm">${m.name}</h4>
-              </div>
-              <span class="text-xs px-2 py-0.5 rounded-full bg-slate-800 text-slate-300">${st.calls} 次操作</span>
-            </div>
-            <div>
-              <div class="flex justify-between text-xs text-slate-400 mb-1">
-                <span>AI 點數配額</span>
-                <span>${st.points} / ${m.quota} 點 (${pct}%)</span>
-              </div>
-              <div class="w-full h-2 bg-slate-800 rounded-full overflow-hidden">
-                <div class="h-full rounded-full" style="width:${pct}%; background:${m.color}"></div>
-              </div>
-            </div>
-            <div class="flex justify-between text-xs text-slate-400 pt-1 border-t border-slate-800/80">
-              <span>雲端空間占用</span>
-              <span class="text-slate-200 font-medium">${m.storage} GB</span>
-            </div>
-          </div>`;
-      }).join('');
-
+      // 桌機表格
       const tbody = document.getElementById('logsTableBody');
-      const filteredLogs = state.logs
-        .filter(l => filterId === 'ALL' || l.memberId === filterId)
-        .sort((a, b) => b.date.localeCompare(a.date));
-
-      tbody.innerHTML = filteredLogs.map(l => {
-        const m = state.members.find(x => x.id === l.memberId) || { name: '已移除成員', color: '#64748b' };
+      tbody.innerHTML = visibleLogs.map(l => {
+        const cost = calcCost(l.model, Number(l.inTokens), Number(l.outTokens));
+        const dotColor = (MODEL_PRICING[l.model] || { color: '#38bdf8' }).color;
         return `
-          <tr class="hover:bg-slate-800/40">
-            <td class="py-2.5 px-3 text-slate-300 font-mono text-xs">${l.date}</td>
+          <tr class="hover:bg-slate-800/40 transition">
+            <td class="py-2.5 px-3 font-mono text-xs text-slate-300">${l.time}</td>
+            <td class="py-2.5 px-3 text-xs text-slate-200">${l.source}</td>
             <td class="py-2.5 px-3">
-              <span class="inline-flex items-center gap-1.5 text-xs font-medium text-white">
-                <span class="w-2 h-2 rounded-full" style="background:${m.color}"></span>${m.name}
+              <span class="inline-flex items-center gap-1.5 font-mono text-xs text-white">
+                <span class="w-2 h-2 rounded-full" style="background:${dotColor}"></span>${l.model}
               </span>
             </td>
-            <td class="py-2.5 px-3 text-slate-200 text-xs">${l.type}</td>
-            <td class="py-2.5 px-3 text-right font-mono text-blue-400 font-semibold">${l.points}</td>
-            <td class="py-2.5 px-3 text-right font-mono text-slate-300">${l.calls}</td>
-            <td class="py-2.5 px-3 text-slate-400 text-xs">${l.note || '-'}</td>
+            <td class="py-2.5 px-3 text-right font-mono text-xs text-blue-400">${Number(l.inTokens).toLocaleString()}</td>
+            <td class="py-2.5 px-3 text-right font-mono text-xs text-emerald-400">${Number(l.outTokens).toLocaleString()}</td>
+            <td class="py-2.5 px-3 text-right font-mono text-xs text-amber-400">$${cost.toFixed(5)}</td>
             <td class="py-2.5 px-3 text-center">
               <button onclick="deleteLog('${l.id}')" class="text-rose-400 hover:text-rose-300 text-xs">刪除</button>
             </td>
           </tr>`;
+      }).join('');
+
+      // 手機卡片列表
+      const mobileCards = document.getElementById('mobileLogCards');
+      mobileCards.innerHTML = visibleLogs.map(l => {
+        const cost = calcCost(l.model, Number(l.inTokens), Number(l.outTokens));
+        const dotColor = (MODEL_PRICING[l.model] || { color: '#38bdf8' }).color;
+        return `
+          <div class="p-3.5 rounded-xl bg-slate-900/70 border border-slate-800 space-y-2">
+            <div class="flex items-center justify-between gap-2">
+              <span class="inline-flex items-center gap-1.5 font-mono text-xs font-semibold text-white">
+                <span class="w-2 h-2 rounded-full" style="background:${dotColor}"></span>${l.model}
+              </span>
+              <span class="font-mono text-[11px] text-slate-400">${l.time}</span>
+            </div>
+            <div class="flex items-center justify-between text-xs text-slate-300">
+              <span>來源：${l.source}</span>
+              <span class="font-mono text-amber-400 font-semibold">$${cost.toFixed(5)}</span>
+            </div>
+            <div class="flex items-center justify-between pt-1.5 border-t border-slate-800/80 text-[11px] font-mono">
+              <div class="flex gap-3">
+                <span class="text-blue-400">IN: ${Number(l.inTokens).toLocaleString()}</span>
+                <span class="text-emerald-400">OUT: ${Number(l.outTokens).toLocaleString()}</span>
+              </div>
+              <button onclick="deleteLog('${l.id}')" class="text-rose-400 font-sans">刪除</button>
+            </div>
+          </div>`;
+      }).join('');
+
+      // 模型摘要小卡
+      const grandTotalTokens = logs.reduce((s, x) => s + Number(x.inTokens) + Number(x.outTokens), 0);
+      const chipsEl = document.getElementById('modelSummaryChips');
+      chipsEl.innerHTML = Object.keys(MODEL_PRICING).map(m => {
+        const mTok = logs.filter(l => l.model === m).reduce((s, x) => s + Number(x.inTokens) + Number(x.outTokens), 0);
+        const pct = grandTotalTokens > 0 ? Math.round((mTok / grandTotalTokens) * 100) : 0;
+        return `
+          <div class="bg-slate-950/60 rounded-lg p-1.5">
+            <div class="text-[10px] text-slate-400 truncate">${MODEL_PRICING[m].label}</div>
+            <div class="text-xs font-mono font-bold text-white mt-0.5">${pct}%</div>
+          </div>`;
       }).join('');
 
       renderCharts();
@@ -474,134 +487,167 @@
 
     function renderCharts() {
       const bucketsSet = new Set();
-      state.logs.forEach(l => bucketsSet.add(getBucketKey(l.date, currentTimeframe)));
+      logs.forEach(l => bucketsSet.add(getBucketKey(l.date, currentTimeframe)));
       if (bucketsSet.size === 0) bucketsSet.add(getBucketKey(new Date().toISOString().slice(0, 10), currentTimeframe));
       const labels = Array.from(bucketsSet).sort();
 
-      const datasets = state.members.map(m => ({
-        label: m.name,
-        backgroundColor: m.color,
-        borderRadius: 4,
-        data: labels.map(b => state.logs
-          .filter(l => l.memberId === m.id && getBucketKey(l.date, currentTimeframe) === b)
-          .reduce((s, x) => s + Number(x.points), 0))
+      const models = Object.keys(MODEL_PRICING);
+      const datasets = models.map(m => ({
+        label: MODEL_PRICING[m].label,
+        backgroundColor: MODEL_PRICING[m].color,
+        borderRadius: 5,
+        data: labels.map(b => logs
+          .filter(l => l.model === m && getBucketKey(l.date, currentTimeframe) === b)
+          .reduce((s, x) => s + Number(x.inTokens) + Number(x.outTokens), 0))
       }));
 
-      if (trendChartInstance) trendChartInstance.destroy();
-      trendChartInstance = new Chart(document.getElementById('trendChart'), {
+      if (tokenChartInstance) tokenChartInstance.destroy();
+      tokenChartInstance = new Chart(document.getElementById('tokenChart'), {
         type: 'bar',
         data: { labels, datasets },
         options: {
           responsive: true,
           maintainAspectRatio: false,
           scales: {
-            x: { stacked: true, ticks: { color: '#94a3b8' }, grid: { color: 'rgba(51,65,85,0.3)' } },
-            y: { stacked: true, ticks: { color: '#94a3b8' }, grid: { color: 'rgba(51,65,85,0.3)' } }
+            x: { stacked: true, ticks: { color: '#94a3b8', font: { size: 11 } }, grid: { color: 'rgba(51,65,85,0.25)' } },
+            y: { stacked: true, ticks: { color: '#94a3b8', font: { size: 11 } }, grid: { color: 'rgba(51,65,85,0.25)' } }
           },
-          plugins: { legend: { labels: { color: '#cbd5e1' } } }
+          plugins: { legend: { labels: { color: '#cbd5e1', boxWidth: 10, font: { size: 11 } } } }
         }
       });
 
-      const shareData = state.members.map(m => state.logs
-        .filter(l => l.memberId === m.id)
-        .reduce((s, x) => s + Number(x.points), 0));
+      const modelTotals = models.map(m => logs
+        .filter(l => l.model === m)
+        .reduce((s, x) => s + Number(x.inTokens) + Number(x.outTokens), 0));
 
-      if (shareChartInstance) shareChartInstance.destroy();
-      shareChartInstance = new Chart(document.getElementById('shareChart'), {
+      if (modelChartInstance) modelChartInstance.destroy();
+      modelChartInstance = new Chart(document.getElementById('modelChart'), {
         type: 'doughnut',
         data: {
-          labels: state.members.map(m => m.name),
+          labels: models.map(m => MODEL_PRICING[m].label),
           datasets: [{
-            data: shareData,
-            backgroundColor: state.members.map(m => m.color),
+            data: modelTotals,
+            backgroundColor: models.map(m => MODEL_PRICING[m].color),
             borderWidth: 0
           }]
         },
         options: {
           responsive: true,
           maintainAspectRatio: false,
-          cutout: '68%',
-          plugins: { legend: { position: 'bottom', labels: { color: '#cbd5e1' } } }
+          cutout: '70%',
+          plugins: { legend: { position: 'bottom', labels: { color: '#cbd5e1', boxWidth: 10, font: { size: 11 } } } }
         }
       });
     }
 
-    function openLogModal() {
-      document.getElementById('logMember').innerHTML = state.members.map(m => `<option value="${m.id}">${m.name}</option>`).join('');
-      document.getElementById('logDate').value = new Date().toISOString().slice(0, 10);
-      document.getElementById('logModal').classList.remove('hidden');
-      document.getElementById('logModal').classList.add('flex');
+    function openTestModal() {
+      const savedKey = localStorage.getItem(API_KEY_STORAGE);
+      if (savedKey) document.getElementById('apiKeyInput').value = savedKey;
+      document.getElementById('testModal').classList.remove('hidden');
+      document.getElementById('testModal').classList.add('flex');
     }
-    function closeLogModal() {
-      document.getElementById('logModal').classList.add('hidden');
-      document.getElementById('logModal').classList.remove('flex');
+    function closeTestModal() {
+      document.getElementById('testModal').classList.add('hidden');
+      document.getElementById('testModal').classList.remove('flex');
     }
-    function applyPreset() {
-      const [, pts, calls] = document.getElementById('logPreset').value.split('|');
-      document.getElementById('logPoints').value = pts;
-      document.getElementById('logCalls').value = calls;
+    function openWebhookModal() {
+      document.getElementById('webhookModal').classList.remove('hidden');
+      document.getElementById('webhookModal').classList.add('flex');
     }
-    function saveLog() {
-      const presetEl = document.getElementById('logPreset');
-      const typeLabel = presetEl.options[presetEl.selectedIndex].text.split(' (')[0];
-      state.logs.push({
-        id: 'l' + Date.now(),
-        memberId: document.getElementById('logMember').value,
-        type: typeLabel,
-        points: Number(document.getElementById('logPoints').value) || 0,
-        calls: Number(document.getElementById('logCalls').value) || 1,
-        date: document.getElementById('logDate').value || new Date().toISOString().slice(0, 10),
-        note: document.getElementById('logNote').value.trim()
+    function closeWebhookModal() {
+      document.getElementById('webhookModal').classList.add('hidden');
+      document.getElementById('webhookModal').classList.remove('flex');
+    }
+
+    async function runRealApiTest() {
+      const apiKey = document.getElementById('apiKeyInput').value.trim();
+      const model = document.getElementById('apiModelSelect').value;
+      const source = document.getElementById('apiSourceInput').value.trim() || 'AI Studio 測試';
+      const prompt = document.getElementById('apiPromptInput').value.trim();
+      const resultBox = document.getElementById('apiResultBox');
+      const btn = document.getElementById('runApiBtn');
+
+      if (!apiKey) return alert('請輸入 AI Studio API Key');
+      localStorage.setItem(API_KEY_STORAGE, apiKey);
+
+      btn.disabled = true;
+      btn.textContent = '請求發送中...';
+      resultBox.classList.remove('hidden');
+      resultBox.textContent = '正在連線至 generativelanguage.googleapis.com ...';
+
+      try {
+        const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${encodeURIComponent(apiKey)}`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ contents: [{ parts: [{ text: prompt }] }] })
+        });
+        const data = await res.json();
+        if (!res.ok) throw new Error(data.error?.message || 'API 請求失敗');
+
+        const usage = data.usageMetadata || { promptTokenCount: 0, candidatesTokenCount: 0 };
+        const replyText = data.candidates?.[0]?.content?.parts?.[0]?.text || '(無文字回覆)';
+        const now = new Date();
+
+        logs.unshift({
+          id: 'api' + Date.now(),
+          time: now.toISOString().slice(0, 16).replace('T', ' '),
+          date: now.toISOString().slice(0, 10),
+          source,
+          model,
+          inTokens: usage.promptTokenCount || 0,
+          outTokens: usage.candidatesTokenCount || 0
+        });
+        persist();
+        renderAll();
+
+        resultBox.innerHTML = `
+          <div class="text-emerald-400 font-semibold">✓ 請求成功並已計入統計！</div>
+          <div>Input Tokens: <span class="font-mono text-white">${usage.promptTokenCount}</span> | Output Tokens: <span class="font-mono text-white">${usage.candidatesTokenCount}</span></div>
+          <div class="text-slate-400 pt-1 border-t border-slate-800">回覆預覽：${replyText}</div>
+        `;
+      } catch (err) {
+        resultBox.innerHTML = `<div class="text-rose-400">✕ 錯誤：${err.message}</div>`;
+      } finally {
+        btn.disabled = false;
+        btn.textContent = '發送真實請求並記錄';
+      }
+    }
+
+    function addSimulatedCall() {
+      const models = Object.keys(MODEL_PRICING);
+      const m = models[Math.floor(Math.random() * models.length)];
+      const now = new Date();
+      logs.unshift({
+        id: 's' + Date.now(),
+        time: now.toISOString().slice(0, 16).replace('T', ' '),
+        date: now.toISOString().slice(0, 10),
+        source: '本機模擬',
+        model: m,
+        inTokens: Math.floor(Math.random() * 4000) + 500,
+        outTokens: Math.floor(Math.random() * 1200) + 200
       });
-      persist();
-      closeLogModal();
-      renderAll();
-    }
-    function deleteLog(id) {
-      state.logs = state.logs.filter(l => l.id !== id);
       persist();
       renderAll();
     }
 
-    let tempMembers = [];
-    function openMemberModal() {
-      tempMembers = JSON.parse(JSON.stringify(state.members));
-      renderMemberEditList();
-      document.getElementById('memberModal').classList.remove('hidden');
-      document.getElementById('memberModal').classList.add('flex');
-    }
-    function closeMemberModal() {
-      document.getElementById('memberModal').classList.add('hidden');
-      document.getElementById('memberModal').classList.remove('flex');
-    }
-    function renderMemberEditList() {
-      document.getElementById('memberEditList').innerHTML = tempMembers.map((m, idx) => `
-        <div class="grid grid-cols-12 gap-2 items-center bg-slate-900/80 p-2.5 rounded-xl border border-slate-800">
-          <input type="color" value="${m.color}" onchange="tempMembers[${idx}].color=this.value" class="col-span-1 h-8 w-full bg-transparent cursor-pointer" />
-          <input type="text" value="${m.name}" onchange="tempMembers[${idx}].name=this.value" placeholder="成員稱謂" class="col-span-4 bg-slate-950 border border-slate-700 rounded-lg px-2.5 py-1.5 text-xs text-white" />
-          <input type="number" value="${m.quota}" onchange="tempMembers[${idx}].quota=Number(this.value)" placeholder="月點數上限" class="col-span-3 bg-slate-950 border border-slate-700 rounded-lg px-2.5 py-1.5 text-xs text-white" />
-          <input type="number" value="${m.storage}" onchange="tempMembers[${idx}].storage=Number(this.value)" placeholder="雲端GB" class="col-span-3 bg-slate-950 border border-slate-700 rounded-lg px-2.5 py-1.5 text-xs text-white" />
-          <button onclick="tempMembers.splice(${idx},1);renderMemberEditList()" class="col-span-1 text-rose-400 text-xs text-center">✕</button>
-        </div>`).join('');
-    }
-    function addMemberRow() {
-      if (tempMembers.length >= 6) return alert('Google One 家庭群組上限為 6 位成員');
-      const colors = ['#3b82f6', '#ec4899', '#10b981', '#f59e0b', '#8b5cf6', '#06b6d4'];
-      tempMembers.push({ id: 'm' + Date.now(), name: '新成員', quota: 150, storage: 50, color: colors[tempMembers.length % colors.length] });
-      renderMemberEditList();
-    }
-    function saveMembers() {
-      state.members = tempMembers;
+    function deleteLog(id) {
+      logs = logs.filter(l => l.id !== id);
       persist();
-      closeMemberModal();
+      renderAll();
+    }
+
+    function clearAllLogs() {
+      if (!confirm('確定要清空所有 API 遙測紀錄嗎？')) return;
+      logs = [];
+      persist();
       renderAll();
     }
 
     function exportJSON() {
-      const blob = new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' });
+      const blob = new Blob([JSON.stringify(logs, null, 2)], { type: 'application/json' });
       const a = document.createElement('a');
       a.href = URL.createObjectURL(blob);
-      a.download = `Gemini_Quota_Backup_${new Date().toISOString().slice(0,10)}.json`;
+      a.download = `gemini_api_telemetry_${new Date().toISOString().slice(0, 10)}.json`;
       a.click();
     }
 
@@ -612,13 +658,13 @@
       reader.onload = e => {
         try {
           const parsed = JSON.parse(e.target.result);
-          if (parsed.members && parsed.logs) {
-            state = parsed;
+          if (Array.isArray(parsed)) {
+            logs = parsed;
             persist();
             renderAll();
             alert('備份還原成功！');
           } else {
-            alert('檔案格式不正確');
+            alert('JSON 格式不正確');
           }
         } catch {
           alert('無法解析 JSON 檔案');
@@ -628,18 +674,18 @@
     }
 
     function exportCSV() {
-      const rows = [['日期', '成員', '項目', '消耗點數', '對話次數', '備註']];
-      state.logs.forEach(l => {
-        const m = state.members.find(x => x.id === l.memberId)?.name || '未知';
-        rows.push([l.date, m, l.type, l.points, l.calls, l.note || '']);
+      const rows = [['時間', '來源專案', '模型', 'Input Tokens', 'Output Tokens', '預估費用(USD)']];
+      logs.forEach(l => {
+        rows.push([l.time, l.source, l.model, l.inTokens, l.outTokens, calcCost(l.model, l.inTokens, l.outTokens).toFixed(6)]);
       });
       const csvContent = '\uFEFF' + rows.map(r => r.map(v => `"${String(v).replace(/"/g, '""')}"`).join(',')).join('\n');
       const a = document.createElement('a');
       a.href = URL.createObjectURL(new Blob([csvContent], { type: 'text/csv;charset=utf-8;' }));
-      a.download = `Gemini_Family_Usage_${new Date().toISOString().slice(0,10)}.csv`;
+      a.download = `gemini_api_usage_${new Date().toISOString().slice(0, 10)}.csv`;
       a.click();
     }
 
+    checkUrlIngest();
     renderAll();
   </script>
 </body>
