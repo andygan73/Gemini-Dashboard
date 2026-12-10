@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>Gemini API & AI Studio Telemetry | 即時用量監控中心 (v2.3.0)</title>
+  <title>Gemini API & AI Studio Telemetry | 即時用量監控中心 (v2.4.0)</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
   <style>
@@ -50,13 +50,13 @@
         <div class="truncate">
           <div class="flex items-center gap-2">
             <h1 class="text-base md:text-lg font-bold text-white truncate">Gemini API 用量監控中心</h1>
-            <span class="px-2 py-0.5 text-[11px] font-mono font-semibold bg-cyan-500/15 text-cyan-400 border border-cyan-500/30 rounded-full shrink-0">v2.3.0</span>
+            <span class="px-2 py-0.5 text-[11px] font-mono font-semibold bg-cyan-500/15 text-cyan-400 border border-cyan-500/30 rounded-full shrink-0">v2.4.0</span>
           </div>
-          <p class="text-[11px] text-slate-400 truncate hidden sm:block">AI Studio & API Telemetry · <span class="font-mono text-slate-300">index.html</span></p>
+          <p class="text-[11px] text-slate-400 truncate hidden sm:block">動態同步官方可用模型 · <span class="font-mono text-slate-300">index.html</span></p>
         </div>
       </div>
 
-      <!-- 桌機版動作按鈕列（已移除匯出 CSV） -->
+      <!-- 桌機版動作按鈕列 -->
       <div class="hidden md:flex items-center gap-2">
         <button onclick="openTestModal()" class="px-4 py-2 rounded-xl bg-gradient-to-r from-cyan-600 to-blue-600 hover:from-cyan-500 hover:to-blue-500 text-white text-xs font-semibold transition flex items-center gap-1.5 shadow-lg shadow-cyan-600/20">
           <span>⚡ 真實 API 測試計量</span>
@@ -91,7 +91,7 @@
     <section class="glass-panel rounded-2xl p-3.5 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
       <div class="flex items-center gap-2 text-xs text-slate-300 shrink-0">
         <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
-        <span class="font-medium">AI Studio 官方後台直達</span>
+        <span id="syncStatusText" class="font-medium">已支援自動同步 AI Studio 最新模型清單</span>
       </div>
       <div class="flex items-center gap-2 overflow-x-auto no-scrollbar pb-0.5 sm:pb-0">
         <a href="https://aistudio.google.com/app/plan_information" target="_blank" rel="noopener noreferrer" class="shrink-0 px-3 py-1.5 rounded-lg bg-slate-900/90 hover:bg-slate-800 border border-slate-700/80 text-xs text-cyan-400 font-medium transition">
@@ -168,7 +168,7 @@
       <div class="glass-panel rounded-2xl p-5 lg:col-span-4 flex flex-col justify-between space-y-4">
         <div>
           <h2 class="text-base font-bold text-white">模型用量佔比</h2>
-          <p class="text-xs text-slate-400">3.5 Flash-Lite / 3.5 Flash / 3.5 Pro</p>
+          <p class="text-xs text-slate-400">動態統計所有已紀錄模型</p>
         </div>
         <div class="h-56 md:h-64 flex items-center justify-center relative">
           <canvas id="modelChart"></canvas>
@@ -187,9 +187,6 @@
         <div class="flex flex-wrap items-center gap-2">
           <select id="modelFilter" onchange="renderAll()" class="bg-slate-900 border border-slate-700 text-slate-200 text-xs rounded-xl px-3 py-1.5">
             <option value="ALL">全部模型</option>
-            <option value="gemini-3.5-flash-lite">gemini-3.5-flash-lite</option>
-            <option value="gemini-3.5-flash">gemini-3.5-flash</option>
-            <option value="gemini-3.5-pro">gemini-3.5-pro</option>
           </select>
           <button onclick="addSimulatedCall()" class="px-3 py-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-700 text-cyan-400 text-xs font-medium transition">
             + 模擬一筆
@@ -227,11 +224,11 @@
     </section>
 
     <footer class="text-center text-xs text-slate-500 pb-4">
-      Gemini API & AI Studio Telemetry · 版本 <strong class="text-slate-400">v2.3.0</strong> · 檔名 <span class="font-mono text-slate-400">index.html</span>
+      Gemini API & AI Studio Telemetry · 版本 <strong class="text-slate-400">v2.4.0</strong> · 檔名 <span class="font-mono text-slate-400">index.html</span>
     </footer>
   </div>
 
-  <!-- 手機版底部浮動主操作列（聚焦真實 API 測試計量） -->
+  <!-- 手機版底部浮動主操作列 -->
   <div class="md:hidden fixed bottom-0 inset-x-0 z-30 bg-[#0b101d]/95 backdrop-blur-xl border-t border-slate-800 px-4 py-2.5">
     <button onclick="openTestModal()" class="w-full py-2.5 rounded-xl bg-gradient-to-r from-cyan-600 to-blue-600 text-white text-xs font-semibold shadow-lg shadow-cyan-600/25">
       ⚡ 真實 API 測試計量
@@ -245,20 +242,24 @@
         <h3 class="text-base md:text-lg font-bold text-white">⚡ 真實 Gemini API 呼叫與計量</h3>
         <button onclick="closeTestModal()" class="w-7 h-7 rounded-lg bg-slate-800 text-slate-400 hover:text-white text-xs">✕</button>
       </div>
-      <p class="text-xs text-slate-400 leading-relaxed">預設選用官方推薦的最新 <code class="text-emerald-400">gemini-3.5-flash-lite</code>，亦支援手動輸入其他模型代號。</p>
+      <p class="text-xs text-slate-400 leading-relaxed">輸入 API Key 後點擊「🔄 同步官方最新模型」，系統會自動向 Google 查詢您目前帳號可用的最新模型並更新選單。</p>
       <div class="space-y-3 text-sm">
         <div>
-          <label class="block text-slate-400 text-xs mb-1">AI Studio API Key (AIzaSy...)</label>
-          <input type="password" id="apiKeyInput" placeholder="貼上您的 Gemini API Key" class="w-full bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-white font-mono text-xs" />
+          <div class="flex items-center justify-between mb-1">
+            <label class="text-slate-400 text-xs">AI Studio API Key (AIzaSy...)</label>
+            <button type="button" onclick="fetchAvailableModels(true)" class="text-xs text-cyan-400 hover:text-cyan-300 font-medium">
+              🔄 同步官方最新模型
+            </button>
+          </div>
+          <input type="password" id="apiKeyInput" onchange="fetchAvailableModels(false)" placeholder="貼上您的 Gemini API Key" class="w-full bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-white font-mono text-xs" />
         </div>
         <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
           <div>
-            <label class="block text-slate-400 text-xs mb-1">選擇模型（建議選第一個）</label>
-            <select id="apiModelSelect" onchange="toggleCustomModel()" class="w-full bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-white text-xs">
-              <option value="gemini-3.5-flash-lite" selected>gemini-3.5-flash-lite (推薦)</option>
+            <label class="block text-slate-400 text-xs mb-1">可用模型清單（自動更新）</label>
+            <select id="apiModelSelect" class="w-full bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-white text-xs font-mono">
+              <option value="gemini-3.5-flash-lite">gemini-3.5-flash-lite</option>
               <option value="gemini-3.5-flash">gemini-3.5-flash</option>
               <option value="gemini-3.5-pro">gemini-3.5-pro</option>
-              <option value="CUSTOM">自訂模型名稱...</option>
             </select>
           </div>
           <div>
@@ -266,10 +267,7 @@
             <input type="text" id="apiSourceInput" value="AI Studio 測試" class="w-full bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-white text-xs" />
           </div>
         </div>
-        <div id="customModelBox" class="hidden">
-          <label class="block text-slate-400 text-xs mb-1">輸入自訂模型 ID</label>
-          <input type="text" id="customModelInput" placeholder="例如：gemini-3.5-flash-lite" class="w-full bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-white font-mono text-xs" />
-        </div>
+        <div id="modelFetchHint" class="text-[11px] text-slate-400">提示：貼上 API Key 並同步後，僅會顯示您目前金鑰有權限呼叫的模型。</div>
         <div>
           <label class="block text-slate-400 text-xs mb-1">測試 Prompt</label>
           <textarea id="apiPromptInput" rows="2" class="w-full bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-white text-xs">請用一句話說明什麼是 Token 計費。</textarea>
@@ -309,17 +307,29 @@
   </div>
 
   <script>
-    const APP_VERSION = 'v2.3.0';
-    const STORAGE_KEY = 'gemini_api_telemetry_v2_3';
-    const LEGACY_KEYS = ['gemini_api_telemetry_v2_2', 'gemini_api_telemetry_v2_1', 'gemini_api_telemetry_v2_0'];
+    const APP_VERSION = 'v2.4.0';
+    const STORAGE_KEY = 'gemini_api_telemetry_v2_4';
+    const LEGACY_KEYS = ['gemini_api_telemetry_v2_3', 'gemini_api_telemetry_v2_2', 'gemini_api_telemetry_v2_1', 'gemini_api_telemetry_v2_0'];
     const API_KEY_STORAGE = 'gemini_aistudio_saved_key';
+    const MODELS_CACHE_STORAGE = 'gemini_aistudio_models_cache';
     const USD_TO_TWD = 32.5;
 
-    const MODEL_PRICING = {
-      'gemini-3.5-flash-lite': { label: '3.5 Flash-Lite', in: 0.075, out: 0.30, color: '#10b981' },
-      'gemini-3.5-flash': { label: '3.5 Flash', in: 0.15, out: 0.60, color: '#06b6d4' },
-      'gemini-3.5-pro': { label: '3.5 Pro', in: 1.25, out: 10.00, color: '#3b82f6' }
-    };
+    const COLOR_PALETTE = ['#10b981', '#06b6d4', '#3b82f6', '#8b5cf6', '#f59e0b', '#ec4899'];
+
+    function getModelRates(modelName) {
+      const m = (modelName || '').toLowerCase();
+      if (m.includes('lite')) return { in: 0.075, out: 0.30 };
+      if (m.includes('pro')) return { in: 1.25, out: 10.00 };
+      return { in: 0.15, out: 0.60 };
+    }
+
+    function getModelColor(modelName, index = 0) {
+      const m = (modelName || '').toLowerCase();
+      if (m.includes('lite')) return '#10b981';
+      if (m.includes('flash')) return '#06b6d4';
+      if (m.includes('pro')) return '#3b82f6';
+      return COLOR_PALETTE[index % COLOR_PALETTE.length];
+    }
 
     const defaultLogs = [
       { id: 't1', time: new Date().toISOString().slice(0, 16).replace('T', ' '), date: new Date().toISOString().slice(0, 10), source: 'n8n 自動化', model: 'gemini-3.5-flash-lite', inTokens: 4200, outTokens: 1150 },
@@ -340,6 +350,11 @@
     }
 
     let logs = loadLogs();
+    let availableModels = JSON.parse(localStorage.getItem(MODELS_CACHE_STORAGE)) || [
+      'gemini-3.5-flash-lite',
+      'gemini-3.5-flash',
+      'gemini-3.5-pro'
+    ];
     let currentTimeframe = 'day';
     let tokenChartInstance = null;
     let modelChartInstance = null;
@@ -349,20 +364,72 @@
     }
 
     function calcCost(model, inTok, outTok) {
-      const p = MODEL_PRICING[model] || MODEL_PRICING['gemini-3.5-flash-lite'];
-      return (inTok / 1000000) * p.in + (outTok / 1000000) * p.out;
+      const r = getModelRates(model);
+      return (inTok / 1000000) * r.in + (outTok / 1000000) * r.out;
     }
 
-    function toggleCustomModel() {
-      const val = document.getElementById('apiModelSelect').value;
-      const box = document.getElementById('customModelBox');
-      val === 'CUSTOM' ? box.classList.remove('hidden') : box.classList.add('hidden');
+    function populateModelDropdown(list) {
+      const select = document.getElementById('apiModelSelect');
+      const prev = select.value;
+      select.innerHTML = list.map(m => `<option value="${m}">${m}</option>`).join('');
+      if (list.includes(prev)) {
+        select.value = prev;
+      } else {
+        const lite = list.find(x => x.includes('flash-lite')) || list[0];
+        if (lite) select.value = lite;
+      }
+    }
+
+    // 自動向 Google 官方端點查詢該 API Key 目前可用且支援對話生成的最新模型
+    async function fetchAvailableModels(showFeedback = false) {
+      const keyInput = document.getElementById('apiKeyInput');
+      const apiKey = (keyInput ? keyInput.value.trim() : '') || localStorage.getItem(API_KEY_STORAGE) || '';
+      const hintEl = document.getElementById('modelFetchHint');
+      const statusEl = document.getElementById('syncStatusText');
+
+      if (!apiKey) {
+        if (showFeedback && hintEl) hintEl.textContent = '⚠️ 請先貼上 API Key 再點擊同步。';
+        return;
+      }
+      localStorage.setItem(API_KEY_STORAGE, apiKey);
+      if (hintEl) hintEl.textContent = '⏳ 正在向 Google 查詢目前可用模型...';
+
+      try {
+        const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models?key=${encodeURIComponent(apiKey)}`);
+        const data = await res.json();
+        if (!res.ok) throw new Error(data.error?.message || '查詢模型失敗');
+
+        const filtered = (data.models || [])
+          .filter(m => Array.isArray(m.supportedGenerationMethods) && m.supportedGenerationMethods.includes('generateContent'))
+          .map(m => m.name.replace(/^models\//, ''))
+          .filter(name => name.startsWith('gemini-') && !name.includes('embedding') && !name.includes('imagen') && !name.includes('veo'));
+
+        // 依版本新舊排序（數字越大越靠前，flash-lite 優先方便測試）
+        filtered.sort((a, b) => b.localeCompare(a, undefined, { numeric: true }));
+
+        if (filtered.length > 0) {
+          availableModels = filtered;
+          localStorage.setItem(MODELS_CACHE_STORAGE, JSON.stringify(availableModels));
+          populateModelDropdown(availableModels);
+          const msg = `✓ 已自動同步 ${availableModels.length} 個官方可用模型（最新：${availableModels[0]}）`;
+          if (hintEl) {
+            hintEl.className = 'text-[11px] text-emerald-400';
+            hintEl.textContent = msg;
+          }
+          if (statusEl) statusEl.textContent = msg;
+        }
+      } catch (err) {
+        if (hintEl) {
+          hintEl.className = 'text-[11px] text-rose-400';
+          hintEl.textContent = `✕ 同步失敗：${err.message}`;
+        }
+      }
     }
 
     function checkUrlIngest() {
       const params = new URLSearchParams(window.location.search);
       if (params.get('add') === '1') {
-        const model = params.get('model') || 'gemini-3.5-flash-lite';
+        const model = params.get('model') || availableModels[0] || 'gemini-3.5-flash-lite';
         const inTokens = Number(params.get('in')) || 0;
         const outTokens = Number(params.get('out')) || 0;
         const source = params.get('src') || '外部自動接入';
@@ -394,7 +461,13 @@
     }
 
     function renderAll() {
-      const selectedModel = document.getElementById('modelFilter').value || 'ALL';
+      const allLoggedModels = Array.from(new Set(logs.map(l => l.model)));
+      const filterEl = document.getElementById('modelFilter');
+      const prevFilter = filterEl.value || 'ALL';
+      filterEl.innerHTML = `<option value="ALL">全部模型</option>` +
+        allLoggedModels.map(m => `<option value="${m}" ${prevFilter === m ? 'selected' : ''}>${m}</option>`).join('');
+
+      const selectedModel = filterEl.value || 'ALL';
       const visibleLogs = selectedModel === 'ALL' ? logs : logs.filter(l => l.model === selectedModel);
 
       const totalReq = visibleLogs.length;
@@ -409,9 +482,9 @@
       document.getElementById('kpiCostTwd').textContent = `≈ NT$ ${(totalUsd * USD_TO_TWD).toFixed(2)}`;
 
       const tbody = document.getElementById('logsTableBody');
-      tbody.innerHTML = visibleLogs.map(l => {
+      tbody.innerHTML = visibleLogs.map((l, idx) => {
         const cost = calcCost(l.model, Number(l.inTokens), Number(l.outTokens));
-        const dotColor = (MODEL_PRICING[l.model] || { color: '#38bdf8' }).color;
+        const dotColor = getModelColor(l.model, idx);
         return `
           <tr class="hover:bg-slate-800/40 transition">
             <td class="py-2.5 px-3 font-mono text-xs text-slate-300">${l.time}</td>
@@ -431,9 +504,9 @@
       }).join('');
 
       const mobileCards = document.getElementById('mobileLogCards');
-      mobileCards.innerHTML = visibleLogs.map(l => {
+      mobileCards.innerHTML = visibleLogs.map((l, idx) => {
         const cost = calcCost(l.model, Number(l.inTokens), Number(l.outTokens));
-        const dotColor = (MODEL_PRICING[l.model] || { color: '#38bdf8' }).color;
+        const dotColor = getModelColor(l.model, idx);
         return `
           <div class="p-3.5 rounded-xl bg-slate-900/70 border border-slate-800 space-y-2">
             <div class="flex items-center justify-between gap-2">
@@ -457,18 +530,20 @@
       }).join('');
 
       const grandTotalTokens = logs.reduce((s, x) => s + Number(x.inTokens) + Number(x.outTokens), 0);
+      const topModels = allLoggedModels.slice(0, 3);
       const chipsEl = document.getElementById('modelSummaryChips');
-      chipsEl.innerHTML = Object.keys(MODEL_PRICING).map(m => {
+      chipsEl.innerHTML = topModels.map(m => {
         const mTok = logs.filter(l => l.model === m).reduce((s, x) => s + Number(x.inTokens) + Number(x.outTokens), 0);
         const pct = grandTotalTokens > 0 ? Math.round((mTok / grandTotalTokens) * 100) : 0;
+        const shortName = m.replace('gemini-', '');
         return `
           <div class="bg-slate-950/60 rounded-lg p-1.5">
-            <div class="text-[10px] text-slate-400 truncate">${MODEL_PRICING[m].label}</div>
+            <div class="text-[10px] text-slate-400 truncate font-mono">${shortName}</div>
             <div class="text-xs font-mono font-bold text-white mt-0.5">${pct}%</div>
           </div>`;
       }).join('');
 
-      renderCharts();
+      renderCharts(allLoggedModels);
     }
 
     function getBucketKey(dateStr, tf) {
@@ -485,16 +560,16 @@
       return dateStr.slice(0, 4);
     }
 
-    function renderCharts() {
+    function renderCharts(modelsList) {
+      const models = modelsList && modelsList.length > 0 ? modelsList : availableModels.slice(0, 3);
       const bucketsSet = new Set();
       logs.forEach(l => bucketsSet.add(getBucketKey(l.date, currentTimeframe)));
       if (bucketsSet.size === 0) bucketsSet.add(getBucketKey(new Date().toISOString().slice(0, 10), currentTimeframe));
       const labels = Array.from(bucketsSet).sort();
 
-      const models = Object.keys(MODEL_PRICING);
-      const datasets = models.map(m => ({
-        label: MODEL_PRICING[m].label,
-        backgroundColor: MODEL_PRICING[m].color,
+      const datasets = models.map((m, idx) => ({
+        label: m.replace('gemini-', ''),
+        backgroundColor: getModelColor(m, idx),
         borderRadius: 5,
         data: labels.map(b => logs
           .filter(l => l.model === m && getBucketKey(l.date, currentTimeframe) === b)
@@ -524,10 +599,10 @@
       modelChartInstance = new Chart(document.getElementById('modelChart'), {
         type: 'doughnut',
         data: {
-          labels: models.map(m => MODEL_PRICING[m].label),
+          labels: models.map(m => m.replace('gemini-', '')),
           datasets: [{
             data: modelTotals,
-            backgroundColor: models.map(m => MODEL_PRICING[m].color),
+            backgroundColor: models.map((m, idx) => getModelColor(m, idx)),
             borderWidth: 0
           }]
         },
@@ -543,8 +618,10 @@
     function openTestModal() {
       const savedKey = localStorage.getItem(API_KEY_STORAGE);
       if (savedKey) document.getElementById('apiKeyInput').value = savedKey;
+      populateModelDropdown(availableModels);
       document.getElementById('testModal').classList.remove('hidden');
       document.getElementById('testModal').classList.add('flex');
+      if (savedKey) fetchAvailableModels(false);
     }
     function closeTestModal() {
       document.getElementById('testModal').classList.add('hidden');
@@ -561,10 +638,7 @@
 
     async function runRealApiTest() {
       const apiKey = document.getElementById('apiKeyInput').value.trim();
-      const selectVal = document.getElementById('apiModelSelect').value;
-      const model = selectVal === 'CUSTOM'
-        ? (document.getElementById('customModelInput').value.trim() || 'gemini-3.5-flash-lite')
-        : selectVal;
+      const model = document.getElementById('apiModelSelect').value;
       const source = document.getElementById('apiSourceInput').value.trim() || 'AI Studio 測試';
       const prompt = document.getElementById('apiPromptInput').value.trim();
       const resultBox = document.getElementById('apiResultBox');
@@ -617,8 +691,7 @@
     }
 
     function addSimulatedCall() {
-      const models = Object.keys(MODEL_PRICING);
-      const m = models[Math.floor(Math.random() * models.length)];
+      const m = availableModels[Math.floor(Math.random() * Math.min(3, availableModels.length))] || 'gemini-3.5-flash-lite';
       const now = new Date();
       logs.unshift({
         id: 's' + Date.now(),
@@ -676,6 +749,10 @@
       reader.readAsText(file);
     }
 
+    // 啟動時若已存過 API Key，背景自動更新最新模型清單
+    if (localStorage.getItem(API_KEY_STORAGE)) {
+      fetchAvailableModels(false);
+    }
     checkUrlIngest();
     renderAll();
   </script>
